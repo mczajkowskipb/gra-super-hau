@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Super Hau</title>
+<meta name="claude:search" content="Kreskówkowa gra zręcznościowa w przeglądarce: ruda golden retrieverka biega, skacze, szczeka, gryzie i drapie drzewa oraz mury, żeby przegonić śmieszne stworki i groźnego kota. Skarpety ją leczą, woda z miski dodaje siły, a w ziemi czekają ukryte kości do wykopania. Gracz ustawia imię i wygląd psa, przechodzi cztery światy i zmienia liczby w prostym kodzie gry oraz pisze własne komendy, które pies od razu wykonuje. Kolorowa zręcznościówka 2D po polsku, dog barking arcade game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#5cc4f2;color:#2b1d3a;color-scheme:light;font:600 17px/1.4 "Baloo 2","Trebuchet MS",sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ekran{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:16px}
+[hidden]{display:none!important}
+.karta{background:#fff8e6;border:4px solid #2b1d3a;border-radius:26px;box-shadow:0 8px 0 #2b1d3a;padding:18px 22px;width:min(100%,520px)}
+#menu .karta{width:min(100%,860px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 26px;padding:0 22px 0 0;overflow:hidden}
+#scena{background:#ffc93c;display:grid;align-content:center;text-align:center;padding:16px;border-right:4px solid #2b1d3a}
+#pies{width:100%;aspect-ratio:1.15}
+#panel{padding:16px 0 20px}
+h1,h2{font-weight:800;line-height:1.05;margin:0}h1{font-size:clamp(38px,7vw,52px)}h2{font-size:34px}
+p{margin:8px 0}
+fieldset{border:0;padding:0;margin:8px 0 0}legend,label{font-size:16px;padding:0}
+.rzad{display:flex;flex-wrap:wrap;gap:8px}
+input{width:100%;font:inherit;font-size:20px;color:inherit;background:#fff;border:3px solid #2b1d3a;border-radius:14px;padding:5px 12px;height:46px}
+button{font:inherit;color:inherit;min-height:44px;min-width:44px;border:3px solid #2b1d3a;border-radius:14px;background:#fff;cursor:pointer;padding:4px 14px}
+button:hover{background:#ffeeb8}button:active{transform:translateY(2px)}
+:focus-visible{outline:4px solid #1689d8;outline-offset:2px}
+[aria-pressed=true]{background:#2b1d3a!important;color:#fff}
+.kol button{border-radius:50%;padding:0;background:var(--k)!important}
+.kol [aria-pressed=true]{box-shadow:0 0 0 3px #fff8e6,0 0 0 7px #2b1d3a}
+.start{background:#e8432e;color:#fff;font-weight:800;font-size:22px;padding:6px 26px;box-shadow:0 4px 0 #2b1d3a}
+.start:hover{background:#cf3320}
+.akcje{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.kod{background:#2b1d3a;color:#fff;border-radius:16px;padding:8px 14px;margin:12px 0}
+.kod div{display:flex;align-items:center;gap:8px;padding:4px 0}
+.kod code{flex:1;font:600 15px/1.3 Consolas,Menlo,monospace;overflow-wrap:anywhere}.kod b{color:#ffc93c;font-size:19px}
+.kod button{color:#2b1d3a}
+#odp{display:grid;gap:8px}#odp button{text-align:left}
+#dotyk{position:fixed;inset:auto 14px 16px;display:none;justify-content:space-between;align-items:end;pointer-events:none}
+#dotyk div{display:flex;gap:10px}#dotyk button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;width:66px;height:66px;border-radius:50%;padding:0;font-weight:800;font-size:17px;background:#fff8e6}
+#dotyk #bH{background:#e8432e;color:#fff;}#dotyk #ataki{display:grid;grid-template-columns:repeat(3,auto)}@media(max-width:480px){#dotyk{left:10px;right:10px}#dotyk div{gap:7px!important}#dotyk button{width:60px;height:60px;font-size:16px}}
+#pauza,#komB{position:fixed;right:12px;top:12px;background:#fff8e6}#komB{top:66px;background:#ffc93c}
+textarea{display:block;width:100%;height:112px;resize:vertical;font:600 18px/1.45 Consolas,Menlo,monospace;color:#fff;background:#2b1d3a;border:3px solid #2b1d3a;border-radius:14px;padding:10px 14px}
+#kom .karta{width:min(100%,680px)}#kom h2{margin-bottom:4px}#kom .rzad{margin-top:10px}#kom .rzad button{font:600 15px/1.2 Consolas,Menlo,monospace;padding:4px 10px}
+#zad{background:#ffc93c;border-radius:14px;padding:8px 14px}#blad{color:#a81d10;margin:10px 0 0}#blad:empty{display:none}
+@media(pointer:coarse){.gra #dotyk{display:flex}}
+@media(max-width:640px){#menu{place-items:start center}#menu .karta{grid-template-columns:minmax(0,1fr);padding:0}#scena{border-right:0;border-bottom:4px solid #2b1d3a;padding:10px}#pies{width:190px;margin:auto}#panel{padding:8px 18px 20px}}
+#sklepB{position:fixed;right:12px;top:120px;background:#9fe3ff}#karnetB{position:fixed;right:12px;top:170px;background:#ffc93c}#towary{display:grid;gap:8px;max-height:52vh;overflow:auto}#tabWyn{max-height:55vh;overflow:auto}#towary .kod div{width:100%}#towary button{min-width:130px}#towary button:disabled{opacity:.55}
+</style></head><body>
+<canvas id="c" aria-label="Plansza gry"></canvas>
+<button id="pauza" hidden>Pauza</button><button id="komB" hidden>Komendy</button><button id="sklepB" hidden>Sklep</button><button id="karnetB" hidden>Karnet</button>
+<div id="dotyk"><div><button id="bL" aria-label="W lewo">◀</button><button id="bP" aria-label="W prawo">▶</button></div><div id="ataki"><button id="bV">Drap</button><button id="bC">Gryź</button><button id="bS">Super</button><button id="bK">Kop</button><button id="bG">Skok</button><button id="bH">HAU</button></div></div>
+
+<div class="ekran" id="menu"><div class="karta">
+<div id="scena"><h1>Super Hau</h1><canvas id="pies" width="460" height="400" aria-label="Twój pies"></canvas></div>
+<div id="panel">
+<label for="jezyk">Język / Language</label><select id="jezyk"><option value="pl">Polski</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="pt">Português</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="ar">العربية</option><option value="zh">中文</option><option value="ja">日本語</option></select>
+<label for="imie">Jak ma na imię Twój pies?</label><input id="imie" maxlength="12" autocomplete="off" placeholder="Wpisz imię psa">
+<fieldset><legend>Kolor sierści</legend><div class="rzad kol" id="kol"></div></fieldset>
+<fieldset><legend>Uszy</legend><div class="rzad" id="uszy"></div></fieldset>
+<fieldset><legend>Łatki</legend><div class="rzad" id="latki"></div></fieldset>
+<fieldset id="skad" hidden><legend>Zacznij od świata</legend><div class="rzad" id="swiaty"></div></fieldset>
+<div class="akcje"><button class="start" id="graj">Graj!</button><button id="kom1">Pisz komendy</button><button id="kod1">Zmień kod gry</button><button id="sklep1">Sklep</button><button id="karnet1">Karnet nagród</button><button id="tab1">Punkty z życia</button><button id="sam1">Samouczek</button></div>
+<p>Strzałki: bieganie i skok. Spacja: HAU! Klawisz C: gryzienie z bliska, 3 razy mocniejsze. Klawisz V: pazury, niszczą drzewa i mury. Strzałka w dół: kopanie w kopczykach, w ziemi są kości! Klawisz X: SUPER HAU, gdy pasek jest pełny. Skarpety leczą! Pij wodę z miski, bo zmęczony pies zasypia. Klawisz K: komendy.</p>
+</div></div></div>
+
+<div class="ekran" id="kod" hidden><div class="karta"><h2>Kod gry</h2>
+<p>To są zmienne, czyli pudełka na liczby. Zmień liczbę, a zmieni się gra!</p>
+<div class="kod" id="linie"></div>
+<div class="akcje"><button class="start" id="kodOk">Gotowe</button><button id="kodReset">Przywróć liczby</button></div></div></div>
+
+<div class="ekran" id="kom" hidden><div class="karta"><h2>Komendy</h2>
+<p id="zad"></p>
+<label for="prog">Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:</label>
+<textarea id="prog" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<p id="blad" role="alert"></p>
+<div class="akcje"><button class="start" id="uruchom">Uruchom!</button><button id="wyczysc">Wyczyść</button><button id="komWroc">Wróć</button></div>
+<p>Kliknij komendę, a sama się dopisze:</p><div class="rzad" id="gotowe" aria-label="Komendy do wstawienia"></div></div></div>
+
+<div class="ekran" id="tabela" hidden><div class="karta"><h2>Punkty z całego życia</h2><div id="tabWyn"></div><div class="akcje"><button class="start" id="tabWroc">Wróć</button></div></div></div>
+<div class="ekran" id="sklep" hidden><div class="karta"><h2>Sklep</h2>
+<p>Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.</p>
+<p>Punkty w kieszeni: <b id="saldo"></b></p>
+<div class="akcje"><button class="start" id="sklepWroc">Wróć do gry</button></div>
+<div id="towary"></div>
+<div class="akcje"><button class="start" id="sklepWroc2">Wróć do gry</button></div></div></div>
+
+<div class="ekran" id="karnet" hidden><div class="karta"><h2>Karnet nagród</h2>
+<p>Jedna nagroda dziennie. Wróć jutro po następną!</p>
+<div id="dni"></div>
+<p id="karnetMsg" role="status"></p>
+<div class="akcje"><button class="start" id="odbierz">Odbierz nagrodę</button><button id="karnetWroc">Wróć</button></div></div></div>
+
+<div class="ekran" id="info" hidden><div class="karta"><h2 id="iT"></h2><p id="iP"></p><div id="odp"></div><div class="akcje" id="iA"></div></div></div>
+
+<script>
+{
+/* ====== TU MOŻNA ZMIENIAĆ GRĘ ====== */
+const START={imie:'Aria',kolor:0,uszy:0,latki:0};
+const ZMIENNE=[ // nazwa, wartość na start, najmniej, najwięcej, komentarz
+ ['silaSkoku',5,2,10,'10 = pies prawie w kosmosie'],
+ ['wielkoscSzczeku',3,1,8,'sąsiedzi wolą 1'],
+ ['szybkoscPsa',5,2,10,'10 = zobaczył kiełbasę'],
+ ['szybkoscStworkow',3,1,8,'8 = o rany!'],
+ ['liczbaSerc',5,1,9,'im więcej, tym łatwiej'],
+ ['ileDziur',9,1,15,'tyle ma prawdziwy ogródek'],
+ ['zmeczenie',3,0,8,'0 = pies nigdy nie zasypia']];
+const KOLORY=[['#cf7a34','rudy'],['#f3dfb6','jasny'],['#7a4a2b','brązowy'],['#4a4550','czarny'],['#ffffff','biały'],['#a3a7b5','szary']];
+const USZY=['Klapnięte','Stojące'],LATKI=['Bez łatek','Białe','Ciemne'];
+const SWIATY=[
+ {n:'Podwórko',ile:10,typy:['budzik','budzik','brokul'],boss:'odkurzacz',bn:'Odkurzacz Wciągacz',hp:14},
+ {n:'Wieczorny las',ile:14,typy:['budzik','brokul','kapec'],boss:'wanna',bn:'Wanna Kąpielanna',hp:18},
+ {n:'Księżyc',ile:18,typy:['brokul','kapec','ufolud','ufolud'],boss:'kot',bn:'Groźny Kot w spodku',hp:12},
+ {n:'Park',ile:12,typy:['budzik','kapec','brokul','ufolud'],boss:'tata',bn:'Tata ze smyczą',hp:30},
+ {n:'Kuchnia',ile:12,typy:['brokul','ufolud','kapec','brokul'],boss:'slimak',bn:'Gigantyczny Ślimak Glut',hp:22},
+ {n:'Ogródek nocą',ile:14,typy:['budzik','kapec','ufolud','brokul'],boss:'odkurzacz',bn:'Odkurzacz Turbo',hp:24},
+ {n:'Dach',ile:14,typy:['kapec','ufolud','budzik','ufolud'],boss:'kot',bn:'Kot Dachowiec',hp:26}];
+// wygląd taty: łatwo zmienić!
+const TATA={wlosy:'#5a3a24',broda:false,okulary:false,bluza:'#2f7fc4',spodnie:'#3d4a78'};
+const TEKSTY={budzik:['Dryń! Spadam!','Jeszcze 5 minut!','Zaspałem!'],brokul:['Jestem zdrowy!','Wracam do zupy!','Nie jedz mnie!'],kapec:['Klap, klap!','Lecę do domu!'],ufolud:['Bip bip, pa!','Mamo, pies!']};
+const ZAGADKI=[
+ {p:'Od jakiego dzikiego zwierzęcia pochodzi pies?',o:['Od wilka','Od niedźwiedzia','Od kanapy'],d:0,f:'Pies jest krewnym wilka. Nawet jamnik!'},
+ {p:'Jak nazywała się suczka, która w 1957 roku okrążyła Ziemię w statku kosmicznym?',o:['Kiełbaska','Łajka','Reksio'],d:1,f:'Łajka była pierwszym zwierzęciem na orbicie Ziemi.'},
+ {p:'Z jakiego kraju pochodzą golden retrievery, takie jak Aria?',o:['Z Japonii','Z Kiełbasolandii','Ze Szkocji'],d:2,f:'Pierwsze goldeny mieszkały w Szkocji i pomagały myśliwym.'}];
+const ZARTY=['Co mówi pies, gdy siada na papierze ściernym? Szorstko: hrau!','Dlaczego pies nie gra w karty? Bo od razu merda ogonem, gdy ma asa!','Jaki pies umie czarować? Labrakadabrador!'];
+
+/* ====== USTAWIENIA ====== */
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),R=Math.random,PI=Math.PI,TAU=PI*2;
+const spokoj=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const DOM=Object.fromEntries(ZMIENNE.map(z=>[z[0],z[1]]));
+let U={...START,kosc:0,ul:{},nagr:{},karnet:0,karnetDzien:'',rekord:0,swiat:0,zad:0,program:'print("Hau hau")',kod:{...DOM}};
+const wczytaj=d=>{if(d)U={...U,...d,kod:{...DOM,...d.kod}};if(d&&d.swiat==null&&U.rekord>=6000)U.swiat=2};
+try{wczytaj(JSON.parse(localStorage.getItem('superhau')))}catch(e){}
+const zapisz=()=>{try{localStorage.setItem('superhau',JSON.stringify(U))}catch(e){}};
+const imie=()=>U.imie.trim()||'Piesek';
+
+/* ====== DŹWIĘK ====== */
+let au;
+const dzwiek=()=>{try{au=au||new(window.AudioContext||window.webkitAudioContext)();if(au.state=='suspended')au.resume().catch(()=>{})}catch(e){}};
+function ton(a,b,d,typ='square',v=.08,op=0){if(!au)return;const t=au.currentTime+op,o=au.createOscillator(),k=au.createGain();o.type=typ;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);k.gain.setValueAtTime(v,t);k.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(k).connect(au.destination);o.start(t);o.stop(t+d)}
+const hauD=()=>{ton(520,170,.13,'sawtooth',.13);ton(300,110,.16,'square',.07)};
+const melodia=n=>n.forEach((f,i)=>ton(f,f,.16,'triangle',.13,i*.13));
+
+/* ====== EKRAN ====== */
+let W=960,H=540,GY=430,sk=1,tlo;
+function rozmiar(){const w=innerWidth||960,h=innerHeight||540,a=w/h;W=Math.max(560,540*a);H=W/a;sk=w/W;GY=H-Math.max(110,H*.2);const d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;g.setTransform(sk*d,0,0,sk*d,0,0);tlo=null}
+addEventListener('resize',()=>{rozmiar();if(P)P.x=Math.min(P.x,W-40)});
+
+/* ====== RYSOWANIE ====== */
+const INK='#2b1d3a';
+const kolo=(c,x,y,r,f,ry=r,o=0)=>{c.beginPath();c.ellipse(x,y,Math.abs(r),Math.abs(ry),o,0,TAU);if(f){c.fillStyle=f;c.fill()}};
+const rr=(c,x,y,w,h,r,f)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}};
+const obrys=(c,w=3)=>{c.lineWidth=w;c.strokeStyle=INK;c.lineJoin=c.lineCap='round';c.stroke()};
+const odcien=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+function oczy(c,x,y,r,d,zly){for(const s of[-1,1]){kolo(c,x+s*r*1.05,y,r,'#fff');obrys(c,2);kolo(c,x+s*r*1.05+d*r*.35,y+r*.1,r*.45,INK);if(zly){c.beginPath();c.moveTo(x+s*r*2,y-r*1.7);c.lineTo(x+s*r*.3,y-r*.9);obrys(c,3)}}}
+
+function skarpetka(c){c.beginPath();c.moveTo(-9,-16);c.lineTo(9,-16);c.lineTo(9,4);c.quadraticCurveTo(26,4,26,15);c.quadraticCurveTo(26,23,16,23);c.lineTo(-3,23);c.quadraticCurveTo(-12,21,-10,8);c.closePath();c.fillStyle='#58c9f3';c.fill();c.save();c.clip();c.fillStyle='#fff';c.fillRect(-12,-16,30,8);c.fillRect(-12,-1,24,5);kolo(c,24,17,9,'#ff5d73');kolo(c,-8,20,8,'#ff5d73');c.restore();obrys(c)}
+function pies(c,x,y,s,dir,o){ // punkt (x,y) to łapy
+ const k=KOLORY[U.kolor][0],cien=odcien(k,.8),jasny=['#f0b56e','#fff4d8','#a8714a','#6d6676','#fff','#cdd0da'][U.kolor],lat=U.latki==1?'#fffaf0':U.latki==2?odcien(k,.5):null,t=o.t||0;
+ c.save();c.translate(x,y);c.scale(s*dir,s);
+ const bieg=o.air?.9:o.run?Math.sin(t*18)*.75:0,bob=o.run&&!o.air?Math.abs(Math.sin(t*18))*3:Math.sin(t*3)*.8;
+ if(o.spi)c.translate(0,20);
+ const noga=(nx,a,f)=>{if(o.spi)return;c.save();c.translate(nx,-24);c.rotate(a);rr(c,-6,-4,12,28,6,f);obrys(c);c.restore()};
+ noga(-19,-bieg,cien);noga(22,o.kopie?-.6-Math.sin(t*45)*.8:bieg,cien);
+ c.translate(0,-bob);
+ c.save();c.translate(-31,-44);c.rotate(-.5+Math.sin(t*(o.run?20:9))*.35);c.beginPath();c.moveTo(4,-6);c.quadraticCurveTo(-14,-10,-26,-32);c.quadraticCurveTo(-32,-16,-27,-8);c.lineTo(-29,2);c.lineTo(-19,2);c.lineTo(-18,11);c.lineTo(-8,8);c.lineTo(4,8);c.closePath();c.fillStyle=k;c.fill();obrys(c);c.beginPath();c.moveTo(-22,-14);c.quadraticCurveTo(-16,-4,-6,0);c.lineWidth=4;c.strokeStyle=jasny;c.stroke();c.restore();
+ rr(c,-36,-54,70,36,18,k);c.save();c.clip();c.fillStyle=cien;c.fillRect(-40,-27,80,12);if(lat){kolo(c,-14,-50,17,lat,13);kolo(c,30,-24,13,lat,14)}c.restore();rr(c,-36,-54,70,36,18);obrys(c);
+ c.beginPath();c.moveTo(-14,-22);for(const q of[[-9,-13],[-4,-19],[1,-12],[6,-19],[11,-13],[14,-22]])c.lineTo(...q);c.fillStyle=jasny;c.fill();obrys(c,2.5);
+ noga(-26,bieg,k);noga(16,o.kopie?-.6+Math.sin(t*45)*.8:o.drap?-1.5:-bieg,k);
+ c.beginPath();c.moveTo(20,-48);c.lineTo(43,-44);c.lineTo(38,-35);c.lineTo(40,-27);c.lineTo(31,-27);c.lineTo(27,-19);c.lineTo(21,-28);c.closePath();c.fillStyle=jasny;c.fill();obrys(c,2.5);
+ const b=o.bark||0;c.save();c.translate(32,-62);c.rotate(-b*.28);
+ const ucho=(ux,f)=>{c.beginPath();if(U.uszy){c.moveTo(ux-9,-14);c.lineTo(ux-4,-42);c.lineTo(ux+11,-17)}else{c.moveTo(ux-3,-18);c.bezierCurveTo(ux-24,-18-b*8,ux-24,14-b*22,ux-12,14-b*20);c.bezierCurveTo(ux-1,14-b*10,ux+3,-4,ux+6,-16)}c.closePath();c.fillStyle=f;c.fill();obrys(c)};
+ if(U.uszy)ucho(9,cien);
+ if(b>.1){c.beginPath();c.moveTo(8,6);c.lineTo(34,10+b*10);c.quadraticCurveTo(24,22+b*8,6,17);c.closePath();c.fillStyle='#8d1f2f';c.fill();obrys(c);kolo(c,20,13+b*7,7,'#ff8296',4,.4)}
+ kolo(c,0,0,24,k,22);obrys(c);
+ if(lat){c.save();kolo(c,0,0,22.5,null,20.5);c.clip();kolo(c,11,-7,12,lat,14);c.restore()}
+ rr(c,8,-5,32,17,9,U.kolor==4?'#f4eee2':odcien(KOLORY[U.kolor][0],U.kolor==1?.95:1));c.save();c.globalAlpha=.35;c.fillStyle='#fff';c.fill();c.restore();obrys(c);
+ if(b>.1&&o.gryz){c.fillStyle='#fff';for(const q of[16,23,30]){c.beginPath();c.moveTo(q-3,11);c.lineTo(q,18);c.lineTo(q+3,11);c.fill();obrys(c,1.5)}}
+ if(o.skarpeta){c.save();c.translate(29,12);c.scale(.75,.75);skarpetka(c);c.restore()}
+ if(o.czapka){rr(c,-20,-28,40,13,6,'#e8432e');obrys(c,2.5);rr(c,-26,-18,34,7,4,'#c4291b');obrys(c,2)}
+ kolo(c,38,-4,6.5,INK,5);kolo(c,36.5,-6,1.8,'#fff');
+ if(o.spi){c.beginPath();c.arc(11,-10,6,.2,PI-.2);obrys(c,3)}else{kolo(c,11,-9,5.6,'#fff',6.4);obrys(c,2);kolo(c,12.8,-8.5,3,INK,3.8);kolo(c,13.8,-10,1,'#fff');
+  if(o.zm){c.save();kolo(c,11,-9,6.6,null,7.4);c.clip();c.fillStyle=cien;c.fillRect(2,-18,20,9);c.restore();c.beginPath();c.moveTo(4,-9);c.lineTo(18,-9);obrys(c,2)}}
+ if(o.zm&&!o.skarpeta&&b<.1){c.beginPath();c.moveTo(20,11);c.lineTo(20,20+Math.sin(t*12)*2);c.quadraticCurveTo(25,28,30,20+Math.sin(t*12)*2);c.lineTo(30,11);c.closePath();c.fillStyle='#ff8296';c.fill();obrys(c,2)}
+ ucho(U.uszy?-7:-5,U.uszy?k:cien);c.restore();
+ c.beginPath();c.moveTo(14,-50);c.quadraticCurveTo(24,-36,38,-39);c.lineWidth=11;c.strokeStyle=INK;c.lineCap='round';c.stroke();c.lineWidth=6;c.strokeStyle='#e8432e';c.stroke();kolo(c,29,-31,6,'#ffc93c');obrys(c,2);
+ c.restore();
+}
+
+const RYS={
+ slimak(c,m){const w=Math.sin(m.t*6)*3;c.beginPath();c.moveTo(-95,0);c.quadraticCurveTo(-100,-40,-60,-44);c.lineTo(70,-44);c.quadraticCurveTo(104,-44,104,0);c.closePath();c.fillStyle='#9be36a';c.fill();obrys(c,5);
+  for(const q of[-1,1]){c.beginPath();c.moveTo(q*60,-42);c.lineTo(q*68+w,-104);c.strokeStyle=INK;c.lineWidth=7;c.stroke();kolo(c,q*68+w,-110,11,'#fff');obrys(c,3);kolo(c,q*68+w,-110,4,INK)}
+  kolo(c,-20,-82,44,'#c98a4b');obrys(c,6);kolo(c,-20,-82,27,'#a8662f');obrys(c,3);kolo(c,-20,-82,11,'#c98a4b');obrys(c,2)},
+ budzik(c,m){const l=Math.sin(m.t*14)*5;c.rotate(Math.sin(m.t*28)*.04);for(const q of[-1,1]){c.beginPath();c.moveTo(q*10,-14);c.lineTo(q*15+l*q,-2);obrys(c,6);c.save();c.translate(q*18,-56);c.rotate(q*.6);c.beginPath();c.arc(0,0,12,PI,0);c.closePath();c.fillStyle='#ffc93c';c.fill();obrys(c);c.restore()}
+  c.beginPath();c.moveTo(0,-60);c.lineTo(Math.sin(m.t*28)*7,-72);obrys(c,4);kolo(c,Math.sin(m.t*28)*7,-73,4,INK);
+  kolo(c,0,-34,27,m.kol);obrys(c);kolo(c,0,-34,20,'#fff');obrys(c,2);oczy(c,1,-38,6.5,1,1);c.beginPath();c.arc(2,-20,6,PI*1.1,-.1);obrys(c)},
+ brokul(c,m){const q=m.air?1.06:1;c.scale(1/q,q);
+  rr(c,-12,-34,24,34,8,'#b7dc7a');obrys(c);
+  for(const p of[[-20,-46,17],[20,-46,17],[0,-60,20],[-10,-40,15],[11,-40,15]]){kolo(c,p[0],p[1],p[2]+2.5,INK)}
+  for(const p of[[-20,-46,17],[20,-46,17],[0,-60,20],[-10,-40,15],[11,-40,15]]){kolo(c,p[0],p[1],p[2],'#3f9b45');kolo(c,p[0]-4,p[1]-5,p[2]*.45,'#66bd5c')}
+  oczy(c,3,-44,8,1,1);c.beginPath();c.arc(3,-20,6,PI,0);obrys(c)},
+ kapec(c,m){const f=Math.sin(m.t*22)*.7;c.translate(0,-22);
+  for(const s of[-1,1]){c.save();c.translate(-6,-10);c.rotate(f*s-.3);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-34,-34,-8,-40);c.quadraticCurveTo(10,-30,8,0);c.closePath();c.fillStyle=s<0?'#d8d3f0':'#fff';c.fill();obrys(c);c.restore()}
+  c.beginPath();c.ellipse(0,8,38,9,0,0,TAU);c.fillStyle='#7b4a2b';c.fill();obrys(c);
+  c.beginPath();c.moveTo(-8,6);c.quadraticCurveTo(-6,-24,16,-22);c.quadraticCurveTo(40,-16,37,7);c.closePath();c.fillStyle='#e95d9c';c.fill();obrys(c);kolo(c,28,-20,8,'#fff');obrys(c,2);oczy(c,13,-8,6.5,1,1)},
+ ufolud(c,m){const l=Math.sin(m.t*16)*6;for(const s of[-1,1]){rr(c,s*9-5,-14+Math.max(0,l*s),10,14,5,'#5aa9a0');obrys(c)}
+  rr(c,-17,-36,34,28,12,'#7fd6c5');obrys(c);for(const s of[-1,1]){c.beginPath();c.moveTo(s*9,-66);c.lineTo(s*17,-84);obrys(c);kolo(c,s*17,-86,5,'#ff7a3c');obrys(c,2)}
+  kolo(c,0,-52,25,'#9ee9d8',20);obrys(c);kolo(c,5,-54,11,'#fff',12);obrys(c,2);kolo(c,9,-53,5.5,INK);c.beginPath();c.arc(5,-40,6,.1,PI-.1);obrys(c)},
+ odkurzacz(c,m){const v=Math.sin(m.t*30)*(m.ssie?2.5:.8);c.translate(0,v);
+  c.beginPath();c.moveTo(-30,-86);c.bezierCurveTo(-10,-170,86,-150,88,-34);c.lineWidth=25;c.strokeStyle=INK;c.stroke();c.lineWidth=18;c.strokeStyle='#8b90a8';c.stroke();c.setLineDash([3,9]);c.strokeStyle='#666b85';c.stroke();c.setLineDash([]);
+  c.beginPath();c.moveTo(74,-36);c.lineTo(102,-36);c.lineTo(118,-4);c.lineTo(66,-4);c.closePath();c.fillStyle='#4b4f66';c.fill();obrys(c,4);
+  rr(c,-72,-104,122,88,38,'#d9382c');c.save();c.clip();c.fillStyle='#ab2323';c.fillRect(-80,-44,140,40);kolo(c,-40,-92,18,'#ff7d68',9);c.restore();rr(c,-72,-104,122,88,38);obrys(c,4);
+  kolo(c,-46,-14,17,'#3b3f55');obrys(c,4);kolo(c,26,-14,17,'#3b3f55');obrys(c,4);kolo(c,-46,-14,6,'#ffc93c');kolo(c,26,-14,6,'#ffc93c');oczy(c,2,-72,14,1,1);
+  c.beginPath();c.moveTo(-18,-40);for(let i=0;i<7;i++)c.lineTo(-18+i*8,i%2?-34:-44);obrys(c,4)},
+ wanna(c,m){for(const s of[-1,1]){kolo(c,s*50,-10,13,'#e0a92c');obrys(c,4)}
+  for(let i=0;i<8;i++)kolo(c,-66+i*19,-92-Math.sin(i*2+m.t*4)*5-(i%3)*7,19,'#fff');
+  oczy(c,4,-104,15,1,1);
+  c.beginPath();c.moveTo(-88,-86);c.lineTo(88,-86);c.quadraticCurveTo(82,-12,42,-12);c.lineTo(-42,-12);c.quadraticCurveTo(-82,-12,-88,-86);c.fillStyle='#fdfdff';c.fill();c.save();c.clip();c.fillStyle='#b9dcf0';c.fillRect(-90,-38,180,30);c.restore();obrys(c,4);rr(c,-96,-94,192,14,7,'#fff');obrys(c,4);
+  c.beginPath();c.arc(4,-58,16,.15,PI-.15);c.closePath();c.fillStyle='#8d1f2f';c.fill();obrys(c,4);
+  c.beginPath();c.moveTo(-84,-92);c.lineTo(-84,-122);c.quadraticCurveTo(-82,-136,-60,-128);c.lineWidth=15;c.strokeStyle=INK;c.stroke();c.lineWidth=8;c.strokeStyle='#ffc93c';c.stroke()},
+ kot(c,m){c.save();c.translate(0,-76);c.scale(.8,.8);pysk(c,m);c.restore();
+  c.save();c.globalAlpha=.28;c.beginPath();c.arc(0,-60,62,PI,0);c.fillStyle='#bfeaff';c.fill();c.restore();c.beginPath();c.arc(0,-60,62,PI,0);obrys(c,4);
+  c.beginPath();c.ellipse(0,-42,98,25,0,0,TAU);c.fillStyle='#a9aed0';c.fill();c.save();c.clip();c.fillStyle='#7277a3';c.fillRect(-100,-38,200,30);c.restore();c.beginPath();c.ellipse(0,-42,98,25,0,0,TAU);obrys(c,4);
+  for(let i=-3;i<4;i++){kolo(c,i*26,-36+Math.abs(i)*-2,6,(Math.floor(m.t*5)+i)%2?'#ffc93c':'#ff5d73');obrys(c,2)}},
+ kocur(c,m){const F='#3a3348',G='#241d33',b=Math.sin(m.t*12)*(m.y<GY?0:.35);
+  c.save();c.translate(-62,-62);c.rotate(Math.sin(m.t*4)*.18);c.beginPath();c.moveTo(0,16);c.quadraticCurveTo(-52,2,-40,-66);c.lineTo(-34,-52);c.lineTo(-26,-70);c.lineTo(-20,-50);c.lineTo(-12,-58);c.quadraticCurveTo(-20,-16,12,-10);c.closePath();c.fillStyle=F;c.fill();obrys(c,4);c.restore();
+  const lapa=(x,a,f)=>{c.save();c.translate(x,-34);c.rotate(a);rr(c,-12,-8,24,44,10,f);obrys(c,4);c.fillStyle='#fff';for(const q of[0,8,16]){c.beginPath();c.moveTo(q-6,28);c.lineTo(q+3,40);c.lineTo(q+1,26);c.closePath();c.fill();obrys(c,2)}c.restore()};
+  lapa(-34,-b,G);lapa(34,m.tnie>0?-1.5:b,G);
+  c.beginPath();c.moveTo(-76,-40);c.quadraticCurveTo(-74,-84,-50,-92);for(let i=0;i<5;i++){c.lineTo(-46+i*18,-116+i*3);c.lineTo(-36+i*18,-98+i)}c.quadraticCurveTo(66,-70,50,-32);c.quadraticCurveTo(-14,-18,-60,-26);c.closePath();c.fillStyle=F;c.fill();c.save();c.clip();c.fillStyle=G;c.fillRect(-90,-44,160,30);c.lineWidth=7;c.strokeStyle='#8a4fd0';for(let i=0;i<4;i++){c.beginPath();c.moveTo(-50+i*22,-116);c.lineTo(-44+i*20,-66);c.stroke()}c.restore();obrys(c,4);
+  lapa(-52,b,F);lapa(48,m.tnie>0?-1.9:-b,F);
+  c.save();c.translate(50,-98);pysk(c,m);c.restore()},
+ tata(c,m){const T=TATA,krok=m.ok?0:Math.sin(m.t*(m.sm>0?0:9))*.45,skin='#f2c09a';
+  const noga=(x,a,k)=>{c.save();c.translate(x,-72);c.rotate(a);rr(c,-12,-6,24,68,9,k);obrys(c,4);rr(c,-13,54,38,18,9,'#fff');obrys(c,4);c.fillStyle='#e8432e';c.fillRect(-6,64,24,4);c.restore()};
+  noga(-10,-krok,odcien(T.spodnie,.75));noga(10,krok,T.spodnie);
+  c.save();c.translate(-22,-132);c.rotate(m.ok?2.6:.5-krok);rr(c,-10,-6,20,58,10,odcien(T.bluza,.75));obrys(c,4);kolo(c,0,56,10,skin);obrys(c,3);c.restore();
+  rr(c,-32,-146,64,82,20,T.bluza);c.save();c.clip();c.fillStyle=odcien(T.bluza,.82);c.fillRect(-40,-82,80,20);c.restore();rr(c,-32,-146,64,82,20);obrys(c,4);
+  rr(c,-17,-108,34,20,8,odcien(T.bluza,.88));obrys(c,2.5);
+  c.beginPath();c.moveTo(-31,-186);c.quadraticCurveTo(-34,-146,0,-142);c.quadraticCurveTo(34,-146,31,-186);c.quadraticCurveTo(28,-214,0,-214);c.quadraticCurveTo(-28,-214,-31,-186);c.closePath();c.fillStyle=skin;c.fill();
+  if(T.broda){c.save();c.clip();c.beginPath();c.moveTo(-40,-180);c.quadraticCurveTo(-14,-160,6,-168);c.quadraticCurveTo(24,-164,40,-180);c.lineTo(40,-130);c.lineTo(-40,-130);c.fillStyle=T.wlosy;c.fill();c.restore()}
+  obrys(c,4);kolo(c,-29,-180,7,skin,9);obrys(c,3);
+  const loki=[[-32,-192,9],[-31,-206,11],[-20,-218,12],[-4,-224,13],[13,-222,12],[26,-212,10],[31,-201,7],[-14,-206,11],[4,-209,10],[19,-206,8]]; // lekko kręcone włosy
+  for(const l of loki)kolo(c,l[0],l[1],l[2]+3.5,INK);for(const l of loki)kolo(c,...l,T.wlosy);
+  for(const l of loki.slice(1,6)){c.beginPath();c.arc(l[0],l[1],l[2]*.5,-2.6,1);c.lineWidth=2.5;c.strokeStyle='#8f6240';c.stroke()}
+  if(m.ok)for(const x of[-3,18]){c.beginPath();c.arc(x,-182,6,PI,0);obrys(c,3.5)}else oczy(c,8,-184,7,1,1);
+  if(T.okulary)for(const x of[-3,19]){kolo(c,x,-184,11);obrys(c,3)}
+  kolo(c,25,-174,7,skin,6);obrys(c,3);
+  c.beginPath();if(m.ok){c.arc(8,-165,11,.1,PI-.1);c.closePath();c.fillStyle='#8d1f2f';c.fill()}else if(m.sm>0){c.ellipse(10,-158,9,7,0,0,TAU);c.fillStyle='#8d1f2f';c.fill()}else{c.moveTo(0,-158);c.lineTo(18,-161)}obrys(c,3);
+  const z=smycz(m);c.save();c.translate(20,-130);c.rotate(m.ok?-2.6:z?-1.05:-.7);rr(c,-10,-6,20,54,10,T.bluza);obrys(c,4);kolo(c,0,52,11,skin);obrys(c,3);c.restore();
+  if(!m.ok){const hx=z?66:55,hy=z?-104:-90,x2=z?Math.max(80,z):hx+22,y2=z?-38:-34+Math.sin(m.t*7)*5;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo((hx+x2)/2,z?-38:-20,x2,y2);c.lineWidth=11;c.strokeStyle=INK;c.stroke();c.lineWidth=6;c.strokeStyle='#e8432e';c.stroke();c.beginPath();c.ellipse(x2+15,y2,17,z?20:11,0,0,TAU);c.lineWidth=10;c.strokeStyle=INK;c.stroke();c.lineWidth=5;c.strokeStyle='#ffc93c';c.stroke()}}
+};
+// jak daleko sięga smycz: najpierw tata się szykuje, potem rzuca
+function smycz(m){return m.sm>0&&m.sm<.75?Math.sin((.75-m.sm)/.75*PI)*320:0}
+function pysk(c,m){const F='#3a3348',zl=(m.tnie>0||m.typ=='kocur'&&m.y<GY)?1:.55; // głowa groźnego kota
+ for(const s of[-1,1]){c.beginPath();c.moveTo(s*10,-28);c.lineTo(s*38,-62);if(s>0){c.lineTo(35,-46);c.lineTo(43,-44)}c.lineTo(s*42,-10);c.closePath();c.fillStyle=F;c.fill();obrys(c,4);c.beginPath();c.moveTo(s*22,-30);c.lineTo(s*34,-42);c.lineTo(s*36,-20);c.closePath();c.fillStyle='#c0508a';c.fill()}
+ c.beginPath();c.moveTo(-44,-4);c.quadraticCurveTo(-42,-38,0,-38);c.quadraticCurveTo(42,-38,44,-4);c.lineTo(54,8);c.lineTo(41,10);c.lineTo(44,22);c.quadraticCurveTo(26,38,0,38);c.quadraticCurveTo(-26,38,-44,22);c.lineTo(-41,10);c.lineTo(-54,8);c.closePath();c.fillStyle=F;c.fill();obrys(c,4);
+ for(const i of[-1,0,1]){c.beginPath();c.moveTo(i*11,-36);c.lineTo(i*8,-23);c.lineWidth=5;c.strokeStyle='#8a4fd0';c.stroke()}
+ for(const s of[-1,1]){c.beginPath();c.moveTo(s*5,-4);c.lineTo(s*35,-19);c.quadraticCurveTo(s*34,5,s*17,5);c.quadraticCurveTo(s*7,5,s*5,-4);c.closePath();c.fillStyle='#e6ff3d';c.fill();obrys(c,3);kolo(c,s*19+2,-5,3,INK,8);for(const j of[0,7]){c.beginPath();c.moveTo(s*24,14+j);c.lineTo(s*58,10+j*2);c.lineWidth=2;c.strokeStyle='#d9d3ea';c.stroke()}}
+ c.beginPath();c.moveTo(26,-26);c.lineTo(34,8);c.lineWidth=3;c.strokeStyle='#ff9ab8';c.stroke();
+ c.beginPath();c.moveTo(-22,14);c.quadraticCurveTo(0,8,22,14);c.quadraticCurveTo(16,16+18*zl,0,17+19*zl);c.quadraticCurveTo(-16,16+18*zl,-22,14);c.closePath();c.fillStyle='#8d1f2f';c.fill();obrys(c,3);
+ c.fillStyle='#fff';for(const x of[-14,14]){c.beginPath();c.moveTo(x-5,12);c.lineTo(x,27);c.lineTo(x+5,12);c.closePath();c.fill();obrys(c,2)}
+ c.beginPath();c.moveTo(-6,4);c.lineTo(6,4);c.lineTo(0,11);c.closePath();c.fillStyle='#ff8296';c.fill();obrys(c,2)}
+
+/* tła, malowane raz */
+function malujTlo(i){const d=cv.width/W,o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(d,d);
+ const gr=(a,b,y0=0,y1=GY)=>{const q=c.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+ const wzg=(y,am,dl,f,fa)=>{c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+20;x+=20)c.lineTo(x,y+Math.sin(x/dl+fa)*am+Math.sin(x/dl*2.3+fa)*am*.3);c.lineTo(W+20,H);c.fillStyle=f;c.fill()};
+ let z=7;const los=()=>(z=(z*16807)%2147483647)/2147483647;
+ if(i==0){c.fillStyle=gr('#3fb2ee','#c9f1ff');c.fillRect(0,0,W,H);kolo(c,W*.82,GY-290,74,'#fff3b0');kolo(c,W*.82,GY-290,52,'#ffd84a');
+  wzg(GY-120,34,170,'#a5dfa9',1);wzg(GY-66,26,120,'#74c96f',3);
+  const dr=(x,s)=>{c.save();c.translate(x,GY-8);c.scale(s,s);rr(c,-11,-90,22,96,6,'#8a5631');for(const p of[[-34,-110,38],[32,-112,40],[0,-150,46],[0,-108,40]])kolo(c,...p,'#3f9d4b');for(const p of[[-42,-122,20],[-10,-166,24],[22,-128,18]])kolo(c,...p,'#66bf5c');c.restore()};
+  dr(W*.08,1.25);dr(W*.93,1);
+  for(let x=-8;x<W+20;x+=34){c.beginPath();c.moveTo(x,GY+4);c.lineTo(x,GY-60);c.lineTo(x+13,GY-74);c.lineTo(x+26,GY-60);c.lineTo(x+26,GY+4);c.fillStyle='#fff6e0';c.fill();c.fillStyle='#e6d3ac';c.fillRect(x+19,GY-62,7,66)}c.fillStyle='#e6d3ac';c.fillRect(0,GY-46,W,9);
+  c.save();c.translate(W*.27,GY+4);rr(c,-56,-78,112,78,4,'#e8574a');c.fillStyle='#c23f35';c.fillRect(26,-78,30,78);c.beginPath();c.moveTo(-70,-70);c.lineTo(0,-128);c.lineTo(70,-70);c.closePath();c.fillStyle='#3a5fa8';c.fill();c.beginPath();c.moveTo(-26,0);c.lineTo(-26,-32);c.arc(-2,-32,24,PI,0);c.lineTo(22,0);c.fillStyle='#4a2030';c.fill();c.restore();
+  c.fillStyle=gr('#5fbf4f','#2f8f45',GY,H);c.fillRect(0,GY,W,H);c.fillStyle='#8ade68';c.fillRect(0,GY,W,9);
+  for(let k=0;k<W/26;k++){const x=los()*W,y=GY+24+los()*(H-GY-34);if(k%3){c.beginPath();c.moveTo(x-6,y);c.lineTo(x-3,y-10);c.lineTo(x,y);c.lineTo(x+4,y-12);c.lineTo(x+7,y);c.fillStyle='#8ade68';c.fill()}else{for(let j=0;j<5;j++)kolo(c,x+Math.cos(j*1.257)*5,y+Math.sin(j*1.257)*5,4,k%2?'#fff':'#ffb3cf');kolo(c,x,y,3.5,'#ffc93c')}}}
+ if(i==1){c.fillStyle=gr('#5b3b8c','#ffb26b');c.fillRect(0,0,W,H);kolo(c,W*.3,GY-130,96,'#ffc98a');kolo(c,W*.3,GY-130,70,'#ffe6a8');
+  const las=(n,h,f,b)=>{for(let k=0;k<n;k++){const x=(k+los()*.7)*W/n,q=h*(.75+los()*.5);c.fillStyle=f;c.fillRect(x-q*.04,b-q*.2,q*.08,q*.2+20);for(let j=0;j<4;j++){const y=b-q*.15-j*q*.2,w=q*(.27-j*.052);c.beginPath();c.moveTo(x-w,y);c.quadraticCurveTo(x,y-q*.06,x+w,y);c.lineTo(x,y-q*.34);c.fill()}}};
+  wzg(GY-90,20,150,'#d9789a',2);las(16,190,'#b05590',GY-50);las(12,270,'#7a3a7d',GY-16);las(8,360,'#4b2763',GY+8);
+  c.fillStyle=gr('#5a3472','#2f1b47',GY,H);c.fillRect(0,GY,W,H);c.fillStyle='#8a4f94';c.fillRect(0,GY,W,9);
+  for(let k=0;k<W/70;k++){const x=los()*W,y=GY+34+los()*(H-GY-44);rr(c,x-5,y-14,10,16,4,'#ffe9cf');c.beginPath();c.arc(x,y-12,14,PI,0);c.fillStyle='#e8574a';c.fill();kolo(c,x-5,y-18,2.5,'#fff');kolo(c,x+5,y-17,2.5,'#fff')}}
+ if(i==2){c.fillStyle=gr('#141036','#4a3a94');c.fillRect(0,0,W,H);for(let k=0;k<110;k++)kolo(c,los()*W,los()*GY,.8+los()*1.8,'#fff');
+  const x=W*.78,y=GY-255;kolo(c,x,y,92,'#8fd3ff');kolo(c,x,y,80,'#2f8fe0');c.save();kolo(c,x,y,80);c.clip();for(const p of[[-30,-24,36,24],[34,14,30,38],[-24,50,34,15]])kolo(c,x+p[0],y+p[1],p[2],'#63c46b',p[3]);kolo(c,x+4,y-36,34,'#fff',7);c.globalAlpha=.3;kolo(c,x+44,y+26,88,'#0c1450');c.restore();
+  wzg(GY-60,28,130,'#8f8bc0',1);wzg(GY-22,16,90,'#aaa6d2',4);
+  c.save();c.translate(W*.16,GY+6);c.fillStyle='#e8432e';c.beginPath();c.moveTo(-24,-50);c.lineTo(-50,0);c.lineTo(-18,-14);c.moveTo(24,-50);c.lineTo(50,0);c.lineTo(18,-14);c.fill();c.beginPath();c.moveTo(-26,-14);c.quadraticCurveTo(-44,-110,0,-170);c.quadraticCurveTo(44,-110,26,-14);c.closePath();c.fillStyle='#fff';c.fill();c.save();c.clip();c.fillStyle='#cfcfe6';c.fillRect(8,-180,50,190);c.fillStyle='#e8432e';c.fillRect(-50,-180,100,48);c.restore();kolo(c,0,-92,17,'#ffc93c');kolo(c,0,-92,11,'#2f8fe0');c.restore();
+  c.fillStyle=gr('#d3d0ea','#8d89b8',GY,H);c.fillRect(0,GY,W,H);c.fillStyle='#efedfb';c.fillRect(0,GY,W,7);for(let k=0;k<W/80;k++){const a=los()*W,b=GY+26+los()*(H-GY-40),r=14+los()*24;kolo(c,a,b,r,'#8d89b8',r*.35);kolo(c,a,b+3,r*.85,'#b5b1d6',r*.24)}}
+ if(i==3){c.fillStyle=gr('#2a9fb0','#ffe3a8');c.fillRect(0,0,W,H);kolo(c,W*.62,GY-150,62,'#fff4cf');
+  wzg(GY-110,26,180,'#8cc7a4',1);
+  const dr=(x,s,a,b)=>{c.save();c.translate(x,GY-6);c.scale(s,s);rr(c,-10,-100,20,104,5,'#7a4a30');for(const p of[[-32,-116,36],[32,-118,38],[0,-160,46],[0,-112,38]])kolo(c,...p,a);for(const p of[[-40,-128,18],[-10,-176,24],[22,-134,18]])kolo(c,...p,b);c.restore()};
+  for(let k=0;k<7;k++)dr((k+.4)*W/7,.62+los()*.2,'#d98a3a','#efb05a');
+  wzg(GY-34,12,140,'#5fae6b',3);dr(W*.06,1.35,'#c8502f','#ea7a45');dr(W*.95,1.15,'#e0a020','#f7cf4e');
+  kolo(c,W*.72,GY-14,120,'#4fb6d6',15);kolo(c,W*.7,GY-17,80,'#8fdcef',6);
+  c.save();c.translate(W*.36,GY+4);for(const x of[-62,54]){c.fillStyle=INK;c.fillRect(x,-40,8,40)}for(const y of[-74,-58,-38]){rr(c,-74,y,148,12,4,'#a5623a');c.fillStyle='#c98150';c.fillRect(-72,y+1,144,4)}c.restore();
+  c.save();c.translate(W*.52,GY+4);c.fillStyle='#2e4a4f';c.fillRect(-4,-170,8,170);kolo(c,0,-184,38,'rgba(255,240,170,.4)');kolo(c,0,-184,19,'#fff0b0');c.fillRect(-16,-206,32,7);c.restore();
+  c.fillStyle=gr('#6dbb58','#2f7f4c',GY,H);c.fillRect(0,GY,W,H);c.fillStyle='#a4dc6e';c.fillRect(0,GY,W,9);
+  for(let k=0;k<W/24;k++)kolo(c,los()*W,GY+24+los()*(H-GY-30),6,['#ea7a45','#f7cf4e','#c8502f'][k%3],3.5,los()*3)}
+ return o}
+
+/* ====== GRA ====== */
+/* ====== JĘZYKI (menu, sklep, karnet, tabela; napisy w grze na razie po polsku) ====== */
+const JEZYKI={"en": {"Jak ma na imię Twój pies?": "What is your dog's name?", "Wpisz imię psa": "Type the dog's name", "Kolor sierści": "Fur color", "Uszy": "Ears", "Łatki": "Patches", "Zacznij od świata": "Start from world", "Graj!": "Play!", "Pisz komendy": "Write commands", "Zmień kod gry": "Change game code", "Karnet nagród": "Reward calendar", "Punkty z życia": "Lifetime points", "Punkty z całego życia": "Lifetime points", "Razem z całego życia: ": "Total so far: ", "Ostatnie gry (najnowsza pierwsza):": "Last games (newest first):", "Jeszcze nie skończyłeś żadnej gry.": "You haven't finished any game yet.", "punktów": "points", "Pauza": "Pause", "Komendy": "Commands", "Wróć do gry": "Back to game", "Wróć": "Back", "Gotowe": "Done", "Przywróć liczby": "Restore numbers", "Uruchom!": "Run!", "Wyczyść": "Clear", "Sklep": "Shop", "Kup za ": "Buy for ", "Kupione": "Bought", "masz: ": "have: ", "Punkty w kieszeni: ": "Points in your pocket: ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "The game waits while you're in the shop. You earn points by beating creatures.", "Jedna nagroda dziennie. Wróć jutro po następną!": "One reward a day. Come back tomorrow for the next one!", "Odbierz nagrodę": "Claim reward", "Dziś odebrane": "Claimed today", "Dziś!": "Today!", "Odebrane: ": "Claimed: ", "Odebrane": "Claimed", "Później": "Later", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "Today's reward is already claimed. Come back tomorrow!", "Karnet skończony, dziękujemy za zabawę!": "The calendar is finished, thanks for playing!", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "The game is paused. Write a program, each command on a new line:", "Kliknij komendę, a sama się dopisze:": "Click a command and it will be added by itself:"}, "de": {"Jak ma na imię Twój pies?": "Wie heißt dein Hund?", "Wpisz imię psa": "Gib den Namen des Hundes ein", "Kolor sierści": "Fellfarbe", "Uszy": "Ohren", "Łatki": "Flecken", "Zacznij od świata": "Starte mit Welt", "Graj!": "Spielen!", "Pisz komendy": "Befehle schreiben", "Zmień kod gry": "Spielcode ändern", "Karnet nagród": "Belohnungskalender", "Punkty z życia": "Punkte deines Lebens", "Punkty z całego życia": "Punkte deines ganzen Lebens", "Razem z całego życia: ": "Insgesamt bisher: ", "Ostatnie gry (najnowsza pierwsza):": "Letzte Spiele (neueste zuerst):", "Jeszcze nie skończyłeś żadnej gry.": "Du hast noch kein Spiel beendet.", "punktów": "Punkte", "Pauza": "Pause", "Komendy": "Befehle", "Wróć do gry": "Zurück zum Spiel", "Wróć": "Zurück", "Gotowe": "Fertig", "Przywróć liczby": "Zahlen zurücksetzen", "Uruchom!": "Starten!", "Wyczyść": "Leeren", "Sklep": "Shop", "Kup za ": "Kaufen für ", "Kupione": "Gekauft", "masz: ": "du hast: ", "Punkty w kieszeni: ": "Punkte im Beutel: ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "Das Spiel steht still, solange du im Shop bist. Punkte bekommst du, wenn du Monster besiegst.", "Jedna nagroda dziennie. Wróć jutro po następną!": "Eine Belohnung am Tag. Komm morgen für die nächste zurück!", "Odbierz nagrodę": "Belohnung holen", "Dziś odebrane": "Heute erhalten", "Dziś!": "Heute!", "Odebrane: ": "Erhalten: ", "Odebrane": "Erhalten", "Później": "Später", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "Die heutige Belohnung hast du schon. Komm morgen wieder!", "Karnet skończony, dziękujemy za zabawę!": "Der Kalender ist zu Ende, danke fürs Spielen!", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "Das Spiel ist angehalten. Schreib ein Programm, jeder Befehl in einer neuen Zeile:", "Kliknij komendę, a sama się dopisze:": "Klick auf einen Befehl, dann wird er automatisch eingefügt:"}, "es": {"Jak ma na imię Twój pies?": "¿Cómo se llama tu perro?", "Wpisz imię psa": "Escribe el nombre del perro", "Kolor sierści": "Color del pelaje", "Uszy": "Orejas", "Łatki": "Manchas", "Zacznij od świata": "Empieza desde el mundo", "Graj!": "¡Jugar!", "Pisz komendy": "Escribe comandos", "Zmień kod gry": "Cambiar código del juego", "Karnet nagród": "Calendario de premios", "Punkty z życia": "Puntos de toda la vida", "Punkty z całego życia": "Puntos de toda la vida", "Razem z całego życia: ": "Total hasta ahora: ", "Ostatnie gry (najnowsza pierwsza):": "Últimas partidas (la más reciente primero):", "Jeszcze nie skończyłeś żadnej gry.": "Aún no has terminado ninguna partida.", "punktów": "puntos", "Pauza": "Pausa", "Komendy": "Comandos", "Wróć do gry": "Volver al juego", "Wróć": "Volver", "Gotowe": "Listo", "Przywróć liczby": "Restaurar números", "Uruchom!": "¡Ejecutar!", "Wyczyść": "Borrar", "Sklep": "Tienda", "Kup za ": "Comprar por ", "Kupione": "Comprado", "masz: ": "tienes: ", "Punkty w kieszeni: ": "Puntos en el bolsillo: ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "El juego se detiene mientras estás en la tienda. Ganas puntos derrotando criaturas.", "Jedna nagroda dziennie. Wróć jutro po następną!": "Un premio al día. ¡Vuelve mañana por el siguiente!", "Odbierz nagrodę": "Recoger premio", "Dziś odebrane": "Recogido hoy", "Dziś!": "¡Hoy!", "Odebrane: ": "Recogido: ", "Odebrane": "Recogido", "Później": "Después", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "Ya recogiste el premio de hoy. ¡Vuelve mañana!", "Karnet skończony, dziękujemy za zabawę!": "¡El calendario terminó, gracias por jugar!", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "El juego está parado. Escribe un programa, cada comando en una línea nueva:", "Kliknij komendę, a sama się dopisze:": "Haz clic en un comando y se escribirá solo:"}, "fr": {"Jak ma na imię Twój pies?": "Comment s'appelle ton chien ?", "Wpisz imię psa": "Écris le nom du chien", "Kolor sierści": "Couleur du poil", "Uszy": "Oreilles", "Łatki": "Taches", "Zacznij od świata": "Commence par le monde", "Graj!": "Jouer !", "Pisz komendy": "Écrire des commandes", "Zmień kod gry": "Changer le code du jeu", "Karnet nagród": "Calendrier des récompenses", "Punkty z życia": "Points de toute la vie", "Punkty z całego życia": "Points de toute la vie", "Razem z całego życia: ": "Total jusqu'ici : ", "Ostatnie gry (najnowsza pierwsza):": "Dernières parties (la plus récente en premier) :", "Jeszcze nie skończyłeś żadnej gry.": "Tu n'as encore fini aucune partie.", "punktów": "points", "Pauza": "Pause", "Komendy": "Commandes", "Wróć do gry": "Retour au jeu", "Wróć": "Retour", "Gotowe": "Terminé", "Przywróć liczby": "Rétablir les nombres", "Uruchom!": "Lancer !", "Wyczyść": "Effacer", "Sklep": "Boutique", "Kup za ": "Acheter pour ", "Kupione": "Acheté", "masz: ": "tu as : ", "Punkty w kieszeni: ": "Points dans ta poche : ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "Le jeu est en pause pendant que tu es à la boutique. Tu gagnes des points en battant les monstres.", "Jedna nagroda dziennie. Wróć jutro po następną!": "Une récompense par jour. Reviens demain pour la suivante !", "Odbierz nagrodę": "Récupérer la récompense", "Dziś odebrane": "Récupéré aujourd'hui", "Dziś!": "Aujourd'hui !", "Odebrane: ": "Récupéré : ", "Odebrane": "Récupéré", "Później": "Plus tard", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "La récompense du jour est déjà prise. Reviens demain !", "Karnet skończony, dziękujemy za zabawę!": "Le calendrier est fini, merci d'avoir joué !", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "Le jeu est arrêté. Écris un programme, une commande par ligne :", "Kliknij komendę, a sama się dopisze:": "Clique sur une commande, elle s'ajoutera toute seule :"}, "it": {"Jak ma na imię Twój pies?": "Come si chiama il tuo cane?", "Wpisz imię psa": "Scrivi il nome del cane", "Kolor sierści": "Colore del pelo", "Uszy": "Orecchie", "Łatki": "Macchie", "Zacznij od świata": "Inizia dal mondo", "Graj!": "Gioca!", "Pisz komendy": "Scrivi comandi", "Zmień kod gry": "Cambia codice del gioco", "Karnet nagród": "Calendario premi", "Punkty z życia": "Punti di sempre", "Punkty z całego życia": "Punti di tutta la vita", "Razem z całego życia: ": "Totale finora: ", "Ostatnie gry (najnowsza pierwsza):": "Ultime partite (la più recente prima):", "Jeszcze nie skończyłeś żadnej gry.": "Non hai ancora finito nessuna partita.", "punktów": "punti", "Pauza": "Pausa", "Komendy": "Comandi", "Wróć do gry": "Torna al gioco", "Wróć": "Indietro", "Gotowe": "Fatto", "Przywróć liczby": "Ripristina numeri", "Uruchom!": "Avvia!", "Wyczyść": "Cancella", "Sklep": "Negozio", "Kup za ": "Compra per ", "Kupione": "Acquistato", "masz: ": "hai: ", "Punkty w kieszeni: ": "Punti in tasca: ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "Il gioco è fermo finché sei nel negozio. Guadagni punti sconfiggendo i mostri.", "Jedna nagroda dziennie. Wróć jutro po następną!": "Un premio al giorno. Torna domani per il prossimo!", "Odbierz nagrodę": "Ritira premio", "Dziś odebrane": "Ritirato oggi", "Dziś!": "Oggi!", "Odebrane: ": "Ritirato: ", "Odebrane": "Ritirato", "Później": "Dopo", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "Il premio di oggi è già ritirato. Torna domani!", "Karnet skończony, dziękujemy za zabawę!": "Il calendario è finito, grazie per aver giocato!", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "Il gioco è fermo. Scrivi un programma, ogni comando su una nuova riga:", "Kliknij komendę, a sama się dopisze:": "Clicca un comando e si scriverà da solo:"}, "pt": {"Jak ma na imię Twój pies?": "Qual é o nome do seu cachorro?", "Wpisz imię psa": "Digite o nome do cachorro", "Kolor sierści": "Cor do pelo", "Uszy": "Orelhas", "Łatki": "Manchas", "Zacznij od świata": "Comece pelo mundo", "Graj!": "Jogar!", "Pisz komendy": "Escrever comandos", "Zmień kod gry": "Mudar código do jogo", "Karnet nagród": "Calendário de prêmios", "Punkty z życia": "Pontos da vida", "Punkty z całego życia": "Pontos de toda a vida", "Razem z całego życia: ": "Total até agora: ", "Ostatnie gry (najnowsza pierwsza):": "Últimas partidas (mais recente primeiro):", "Jeszcze nie skończyłeś żadnej gry.": "Você ainda não terminou nenhuma partida.", "punktów": "pontos", "Pauza": "Pausa", "Komendy": "Comandos", "Wróć do gry": "Voltar ao jogo", "Wróć": "Voltar", "Gotowe": "Pronto", "Przywróć liczby": "Restaurar números", "Uruchom!": "Executar!", "Wyczyść": "Limpar", "Sklep": "Loja", "Kup za ": "Comprar por ", "Kupione": "Comprado", "masz: ": "você tem: ", "Punkty w kieszeni: ": "Pontos no bolso: ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "O jogo fica parado enquanto você está na loja. Você ganha pontos derrotando criaturas.", "Jedna nagroda dziennie. Wróć jutro po następną!": "Uma recompensa por dia. Volte amanhã para a próxima!", "Odbierz nagrodę": "Pegar recompensa", "Dziś odebrane": "Recebido hoje", "Dziś!": "Hoje!", "Odebrane: ": "Recebido: ", "Odebrane": "Recebido", "Później": "Depois", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "A recompensa de hoje já foi pega. Volte amanhã!", "Karnet skończony, dziękujemy za zabawę!": "O calendário acabou, obrigado por jogar!", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "O jogo está parado. Escreva um programa, cada comando em uma nova linha:", "Kliknij komendę, a sama się dopisze:": "Clique em um comando e ele será escrito sozinho:"}, "ru": {"Jak ma na imię Twój pies?": "Как зовут твою собаку?", "Wpisz imię psa": "Введи имя собаки", "Kolor sierści": "Цвет шерсти", "Uszy": "Уши", "Łatki": "Пятна", "Zacznij od świata": "Начни с мира", "Graj!": "Играть!", "Pisz komendy": "Писать команды", "Zmień kod gry": "Изменить код игры", "Karnet nagród": "Календарь наград", "Punkty z życia": "Очки за всё время", "Punkty z całego życia": "Очки за всё время", "Razem z całego życia: ": "Всего за всё время: ", "Ostatnie gry (najnowsza pierwsza):": "Последние игры (сначала новые):", "Jeszcze nie skończyłeś żadnej gry.": "Ты ещё не закончил ни одной игры.", "punktów": "очков", "Pauza": "Пауза", "Komendy": "Команды", "Wróć do gry": "Назад в игру", "Wróć": "Назад", "Gotowe": "Готово", "Przywróć liczby": "Вернуть числа", "Uruchom!": "Запустить!", "Wyczyść": "Очистить", "Sklep": "Магазин", "Kup za ": "Купить за ", "Kupione": "Куплено", "masz: ": "есть: ", "Punkty w kieszeni: ": "Очки в кармане: ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "Игра стоит, пока ты в магазине. Очки даются за победу над монстрами.", "Jedna nagroda dziennie. Wróć jutro po następną!": "Одна награда в день. Возвращайся завтра за следующей!", "Odbierz nagrodę": "Забрать награду", "Dziś odebrane": "Получено сегодня", "Dziś!": "Сегодня!", "Odebrane: ": "Получено: ", "Odebrane": "Получено", "Później": "Позже", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "Сегодняшняя награда уже получена. Возвращайся завтра!", "Karnet skończony, dziękujemy za zabawę!": "Календарь закончился, спасибо за игру!", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "Игра остановлена. Напиши программу, каждая команда с новой строки:", "Kliknij komendę, a sama się dopisze:": "Нажми на команду, и она сама допишется:"}, "uk": {"Jak ma na imię Twój pies?": "Як звати твого пса?", "Wpisz imię psa": "Введи ім'я пса", "Kolor sierści": "Колір шерсті", "Uszy": "Вуха", "Łatki": "Плями", "Zacznij od świata": "Почни зі світу", "Graj!": "Грати!", "Pisz komendy": "Писати команди", "Zmień kod gry": "Змінити код гри", "Karnet nagród": "Календар нагород", "Punkty z życia": "Бали за весь час", "Punkty z całego życia": "Бали за весь час", "Razem z całego życia: ": "Усього за весь час: ", "Ostatnie gry (najnowsza pierwsza):": "Останні ігри (спочатку нові):", "Jeszcze nie skończyłeś żadnej gry.": "Ти ще не закінчив жодної гри.", "punktów": "балів", "Pauza": "Пауза", "Komendy": "Команди", "Wróć do gry": "Назад до гри", "Wróć": "Назад", "Gotowe": "Готово", "Przywróć liczby": "Повернути числа", "Uruchom!": "Запустити!", "Wyczyść": "Очистити", "Sklep": "Крамниця", "Kup za ": "Купити за ", "Kupione": "Куплено", "masz: ": "є: ", "Punkty w kieszeni: ": "Бали в кишені: ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "Гра стоїть, поки ти в крамниці. Бали дають за перемогу над монстрами.", "Jedna nagroda dziennie. Wróć jutro po następną!": "Одна нагорода на день. Повертайся завтра по наступну!", "Odbierz nagrodę": "Забрати нагороду", "Dziś odebrane": "Отримано сьогодні", "Dziś!": "Сьогодні!", "Odebrane: ": "Отримано: ", "Odebrane": "Отримано", "Później": "Пізніше", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "Сьогоднішню нагороду вже отримано. Повертайся завтра!", "Karnet skończony, dziękujemy za zabawę!": "Календар закінчився, дякуємо за гру!", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "Гру зупинено. Напиши програму, кожна команда з нового рядка:", "Kliknij komendę, a sama się dopisze:": "Натисни на команду, і вона сама допишеться:"}, "ar": {"Jak ma na imię Twój pies?": "ما اسم كلبك؟", "Wpisz imię psa": "اكتب اسم الكلب", "Kolor sierści": "لون الفرو", "Uszy": "الأذنان", "Łatki": "البقع", "Zacznij od świata": "ابدأ من العالم", "Graj!": "العب!", "Pisz komendy": "اكتب الأوامر", "Zmień kod gry": "تغيير كود اللعبة", "Karnet nagród": "تقويم المكافآت", "Punkty z życia": "نقاط العمر", "Punkty z całego życia": "نقاط العمر كله", "Razem z całego życia: ": "المجموع حتى الآن: ", "Ostatnie gry (najnowsza pierwsza):": "آخر الألعاب (الأحدث أولاً):", "Jeszcze nie skończyłeś żadnej gry.": "لم تنهِ أي لعبة بعد.", "punktów": "نقطة", "Pauza": "إيقاف مؤقت", "Komendy": "الأوامر", "Wróć do gry": "العودة إلى اللعبة", "Wróć": "رجوع", "Gotowe": "تم", "Przywróć liczby": "استعادة الأرقام", "Uruchom!": "تشغيل!", "Wyczyść": "مسح", "Sklep": "المتجر", "Kup za ": "اشتر بـ ", "Kupione": "تم الشراء", "masz: ": "لديك: ", "Punkty w kieszeni: ": "النقاط في جيبك: ", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "اللعبة متوقفة ما دمت في المتجر. تكسب النقاط بهزيمة المخلوقات.", "Jedna nagroda dziennie. Wróć jutro po następną!": "مكافأة واحدة في اليوم. عد غداً للمكافأة التالية!", "Odbierz nagrodę": "استلم المكافأة", "Dziś odebrane": "تم استلامها اليوم", "Dziś!": "اليوم!", "Odebrane: ": "تم استلام: ", "Odebrane": "مستلمة", "Później": "لاحقاً", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "تم استلام مكافأة اليوم. عد غداً!", "Karnet skończony, dziękujemy za zabawę!": "انتهى التقويم، شكراً على اللعب!", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "اللعبة متوقفة. اكتب برنامجاً، كل أمر في سطر جديد:", "Kliknij komendę, a sama się dopisze:": "انقر على أمر وسيُكتب تلقائياً:"}, "zh": {"Jak ma na imię Twój pies?": "你的狗叫什么名字？", "Wpisz imię psa": "输入狗的名字", "Kolor sierści": "毛色", "Uszy": "耳朵", "Łatki": "斑点", "Zacznij od świata": "从这个世界开始", "Graj!": "开始玩！", "Pisz komendy": "写指令", "Zmień kod gry": "修改游戏代码", "Karnet nagród": "奖励日历", "Punkty z życia": "总积分", "Punkty z całego życia": "全部积分", "Razem z całego życia: ": "总计：", "Ostatnie gry (najnowsza pierwsza):": "最近的游戏（最新在前）：", "Jeszcze nie skończyłeś żadnej gry.": "你还没有完成过任何游戏。", "punktów": "分", "Pauza": "暂停", "Komendy": "指令", "Wróć do gry": "回到游戏", "Wróć": "返回", "Gotowe": "完成", "Przywróć liczby": "恢复数字", "Uruchom!": "运行！", "Wyczyść": "清空", "Sklep": "商店", "Kup za ": "购买，价格 ", "Kupione": "已买", "masz: ": "拥有：", "Punkty w kieszeni: ": "口袋里的积分：", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "你在商店里时游戏暂停。打败怪物可以获得积分。", "Jedna nagroda dziennie. Wróć jutro po następną!": "每天一个奖励。明天再来拿下一个！", "Odbierz nagrodę": "领取奖励", "Dziś odebrane": "今天已领取", "Dziś!": "今天！", "Odebrane: ": "已领取：", "Odebrane": "已领取", "Później": "以后", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "今天的奖励已经领取。明天再来！", "Karnet skończony, dziękujemy za zabawę!": "日历已结束，谢谢你的游玩！", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "游戏已暂停。写下程序，每条指令占一行：", "Kliknij komendę, a sama się dopisze:": "点击一个指令，它会自动写入："}, "ja": {"Jak ma na imię Twój pies?": "犬の名前は？", "Wpisz imię psa": "犬の名前を入力", "Kolor sierści": "毛の色", "Uszy": "耳", "Łatki": "ぶち", "Zacznij od świata": "このステージから始める", "Graj!": "あそぶ！", "Pisz komendy": "コマンドを書く", "Zmień kod gry": "ゲームのコードを変える", "Karnet nagród": "ごほうびカレンダー", "Punkty z życia": "生涯ポイント", "Punkty z całego życia": "生涯の合計ポイント", "Razem z całego życia: ": "合計：", "Ostatnie gry (najnowsza pierwsza):": "最近のゲーム（新しい順）：", "Jeszcze nie skończyłeś żadnej gry.": "まだゲームを終えていません。", "punktów": "ポイント", "Pauza": "ポーズ", "Komendy": "コマンド", "Wróć do gry": "ゲームに戻る", "Wróć": "もどる", "Gotowe": "できた", "Przywróć liczby": "数字をもどす", "Uruchom!": "実行！", "Wyczyść": "消す", "Sklep": "ショップ", "Kup za ": "購入 ", "Kupione": "購入済み", "masz: ": "所持：", "Punkty w kieszeni: ": "持っているポイント：", "Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.": "ショップにいる間はゲームが止まります。モンスターを倒すとポイントがもらえます。", "Jedna nagroda dziennie. Wróć jutro po następną!": "1日に1つごほうび。明日また来てね！", "Odbierz nagrodę": "ごほうびを受け取る", "Dziś odebrane": "今日は受取済み", "Dziś!": "今日！", "Odebrane: ": "受け取り：", "Odebrane": "受取済み", "Później": "あとで", "Dzisiejsza nagroda już odebrana. Wróć jutro!": "今日のごほうびは受取済みです。明日また来てね！", "Karnet skończony, dziękujemy za zabawę!": "カレンダーは終わりです。遊んでくれてありがとう！", "Gra jest zatrzymana. Napisz program, każda komenda w nowej linii:": "ゲームは止まっています。プログラムを書いてね。コマンドは1行に1つ：", "Kliknij komendę, a sama się dopisze:": "コマンドをクリックすると、自動で入ります："}};
+let jez=localStorage.getItem('superhau_jez')||'pl';
+function tlumacz(){const m=JEZYKI[jez]||{};const ks=Object.keys(m).sort((a,b)=>b.length-a.length);const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.nodeName))continue;const src=n._pl??(n._pl=n.nodeValue);let out=src;for(const k of ks)if(out.includes(k))out=out.split(k).join(m[k]);if(out!==n.nodeValue)n.nodeValue=out}
+ const im=$('imie');im._pl??=im.placeholder;im.placeholder=m[im._pl]||im._pl;document.documentElement.lang=jez;$('jezyk').value=jez}
+let wyp={zeby:0,skok:0,lik:0,dom:0,lod:0};
+let zapisanoPkt=0,SL=[],tataOk=null,D=[],O=[],odr=0,stan='menu',S=0,P,M=[],B=[],Q=[],Z=[],F=[],N=[],boss,pkt=0,zrob=0,wypusc=0,czas=0,nast=0,trzes=0,kombo=0,komboT=0,super_=0,napis,koniec=0,nr=0,kosci=0;
+const key={},tap={}; // tap: szybkie stuknięcia, żeby żadne nie zginęło
+const wcisk=k=>key[k]=tap[k]=1,pusc=k=>{if(!'scvkjter'.includes(k))key[k]=0};
+function swiat(i,od0){S=i;tlo=null;if(od0){pkt=(U.nagr||{}).punkty||0;zapisanoPkt=pkt;kosci=0;super_=0;wyp={zeby:0,skok:0,lik:0,dom:0,lod:0}}else wyp.zeby=0;P={x:W*.3,y:GY,vx:0,vy:0,d:1,hp:(P&&!od0&&P.bonus?Math.min(9,U.kod.liczbaSerc+1):U.kod.liczbaSerc)+(U.ul&&U.ul.serce?1:0)+((U.nagr||{}).serca||0)+((U.nagr||{}).kurtka?5:0),inv:0,cd:0,cdG:0,cdD:0,cdK:0,kopie:0,drap:0,gryz:0,sk:0,b:0,t:0,stoi:0,czeka:0,dym:null,opis:null,duza:0,mala:0,lata:0,disco:0,sila:100,spi:0,mis:3,kielb:0};kolejka=[];SL=[];zapas=0;M=[];B=[];Q=[];Z=[];F=[];N=[];boss=null;zrob=wypusc=0;nast=1.2;kombo=0;O=[];odr=14;rosnij();rosnij();kopczyki();koniec=0;tataOk=null;napis={a:SWIATY[i].n,b:SWIATY[i].boss=='tata'?'Uwaga, ktoś szuka psa ze smyczą...':i?'Przegoń stworki szczekaniem!':'Kop w kopczykach strzałką w dół!',t:2.6};idz('gra')}
+function idz(s){stan=s;for(const e of['menu','kod','kom','info','sklep','karnet','tabela'])$(e).hidden=e!=s;$('pauza').hidden=$('komB').hidden=$('sklepB').hidden=$('karnetB').hidden=s!='gra';document.body.classList.toggle('gra',s=='gra');if(s=='gra'){for(const k in key)key[k]=tap[k]=0;document.activeElement?.blur()}}
+const iskry=(x,y,n,ks)=>{for(let i=0;i<n;i++){const a=R()*TAU,v=80+R()*260;F.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,t:.5+R()*.5,k:ks[i%ks.length],r:4+R()*6})}};
+const mow=(x,y,s,k='#fff',w=26,t=1)=>N.push({x,y,s,k,w,t,T:t});
+function hau(){if(P.cd>0)return;P.cd=.3;P.b=1;hauD();const r=(20+U.kod.wielkoscSzczeku*6)*(P.duza>0?1.7:1)*(U.ul&&U.ul.obroza?1.35:1),y=P.y-58;for(const vy of P.kielb>0?[-210,0,210]:[0])B.push({x:P.x+P.d*46,y,vx:P.d*640,vy,d:P.d,r,t:.62,h:new Set});mow(P.x+P.d*62,P.y-104,'HAU!','#ffe14d',30,.45)}
+function gryz(){if(P.cdG>0)return;P.cdG=.45;P.gryz=.3;P.b=1;P.sk=0;P.vx=P.d*760;ton(240,90,.07,'square',.14);ton(1500,600,.04,'square',.07,.06);mow(P.x+P.d*70,P.y-104,'CHAPS!','#ff9a5c',30,.45);
+ for(const m of[...M]){const dx=(m.x-P.x)*P.d,cy=m.boss?m.y-56:m.y-34;if(dx>-20&&dx<(75+m.r)*(wyp.zeby?1.4:1)&&Math.abs(cy-P.y+45)<m.r+40){traf(m,((U.nagr||{}).zeby?9:3)*(wyp.zeby?2:1));P.vx=-P.d*600;break}}}
+function superHau(){if(super_<10)return;super_=0;P.b=1.6;hauD();setTimeout(hauD,120);setTimeout(hauD,240);if(!spokoj)trzes=.5;mow(W/2,GY-210,'SUPER HAU!','#ffe14d',74,1.1);Q=[];for(const m of[...M])traf(m,m.boss?5:9);B.push({x:P.x,y:P.y-50,fala:1,r:20,t:.6,vx:0,vy:0,h:new Set})}
+/* kopczyki: w każdym coś jest zakopane */
+function kopczyki(){const n=S?Math.max(1,Math.ceil(U.kod.ileDziur/3)):U.kod.ileDziur,co=['skarpeta','but','kielbasa'];D=[];
+ for(let i=0;i<n;i++)D.push({x:60+(W-120)*(i+.5)/n,y:GY+15+(i%2)*13,hp:3,co:'kosc'});
+ const los=[...D].sort(()=>R()-.5);co.slice(0,n>5?3:n>1?1:0).forEach((c,i)=>los[i].co=c)}
+function kop(){if(P.cdK>0||P.y<GY-1)return;P.cdK=.2;P.kopie=.22;const d=D.filter(d=>d.hp>0&&Math.abs(d.x-P.x)<62).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];ton(150,70,.09,'square',.09);
+ for(let i=0;i<7;i++)F.push({x:P.x+P.d*22,y:GY,vx:-P.d*(80+R()*220),vy:-150-R()*200,t:.6,k:S==2?'#8d89b8':i%2?'#8a5631':'#6b3f22',r:3+R()*5});
+ if(!d)return;if(--d.hp>0){mow(P.x,P.y-104,'Kop!','#fff',26,.35);return}
+ let txt;if(d.co=='kosc'){pkt+=150;super_=Math.min(10,super_+1);kosci++;U.kosc=(U.kosc||0)+1;zapisz();txt='Kość! +150';melodia([660,990])}
+ else if(d.co=='but'){pkt+=10;txt='Fuj, stary but taty! +10';ton(300,90,.4,'sawtooth',.09)}
+ else{Q.push({typ:d.co,x:d.x,y:GY-50,vx:0,vy:-330,r:24,dar:1,t:9});txt='Coś tu jest!'}
+ if(d.co=='kosc'||d.co=='but')Z.push({x:d.x,y:GY-10,vx:0,vy:-480,t:1.1,znal:d.co});mow(d.x,GY-150,txt,'#ffe14d',28,1.4);
+ if(D.every(d=>d.hp<=0)){pkt+=500;P.hp=Math.min(9,P.hp+1);napis={a:'Wszystko wykopane!',b:'+500 punktów i dodatkowe serce',t:2.4};melodia([523,659,784,1047])}}
+function dziura(d){if(d.hp<=0){kolo(g,d.x,d.y,25,S==2?'#c9c5ea':'#8a5631',10);kolo(g,d.x,d.y+1,20,'#2a1626',7);return}
+ const k=S==2?['#8d89b8','#c9c5ea']:['#6b3f22','#a56a3c'],h=5+d.hp*4;g.beginPath();g.moveTo(d.x-24,d.y+6);g.quadraticCurveTo(d.x-14,d.y-h,d.x,d.y-h);g.quadraticCurveTo(d.x+14,d.y-h,d.x+24,d.y+6);g.closePath();g.fillStyle=k[1];g.fill();obrys(g,2.5);
+ for(const s of[-1,1]){g.beginPath();g.moveTo(d.x-5*s,d.y-5);g.lineTo(d.x+5*s,d.y+3);g.lineWidth=3.5;g.strokeStyle='#fff';g.stroke()}}
+function znalezisko(t){if(t=='but'){g.beginPath();g.moveTo(-14,-24);g.lineTo(6,-24);g.lineTo(8,-4);g.quadraticCurveTo(30,-2,30,14);g.lineTo(-14,14);g.closePath();g.fillStyle='#7a6a4a';g.fill();obrys(g);rr(g,-16,12,48,7,3,'#3b2f2a');obrys(g,2);for(const y of[-16,-8]){g.beginPath();g.moveTo(-2,y);g.lineTo(8,y+2);g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke()}return}
+ for(const e of[3,0]){const k=e?INK:'#fffaf0';for(const s of[-1,1])for(const u of[-1,1])kolo(g,s*19,u*8,9+e,k);rr(g,-20,-6-e,40,12+e*2,4,k)}}
+/* drzewa i mury: niszczą je tylko pazury */
+const WYS={drzewo:190,mur:96},SZER={drzewo:24,mur:36};
+function rosnij(){for(let i=0;i<20;i++){const x=120+R()*(W-240);if(Math.abs(x-P.x)<170||O.some(o=>Math.abs(o.x-x)<170))continue;O.push({typ:O.some(o=>o.typ=='drzewo')?'mur':R()<.6?'drzewo':'mur',x,hp:4,max:4,ur:0,dr:0});return}}
+function rozwal(o){if(!O.includes(o))return;O=O.filter(q=>q!=o);const d=o.typ=='drzewo';for(let y=0;y<WYS[o.typ];y+=30)iskry(o.x,GY-y,7,d?['#8a5631','#66bf5c','#3f9d4b','#c98d55']:['#d9775a','#b9543d','#f1c9a8','#8d89b8']);if(!spokoj)trzes=.25;ton(160,40,.35,'sawtooth',.14)}
+function drap(){if(P.cdD>0)return;P.cdD=.24;P.drap=.2;P.b=Math.max(P.b,.3);ton(1700,500,.09,'sawtooth',.06);
+ for(const o of[...O])if((o.x-P.x)*P.d>-10&&Math.abs(o.x-P.x)<SZER[o.typ]+80&&P.y>GY-WYS[o.typ]){o.hp--;o.dr=.2;iskry(o.x-P.d*20,P.y-50,7,o.typ=='drzewo'?['#8a5631','#c98d55']:['#d9775a','#f1c9a8']);
+  if(o.hp<=0){rozwal(o);pkt+=100;super_=Math.min(10,super_+1);mow(o.x,GY-130,o.typ=='drzewo'?'Trach! Drzewo leży!':'Bum! Po murze!','#fff',26,1.2);mow(o.x,GY-98,'+100','#ffe14d',22,1);Q.push({typ:R()<.6?'skarpeta':'kielbasa',x:o.x,y:GY-70,vx:0,vy:-280,r:24,dar:1,t:9})}else mow(P.x+P.d*60,P.y-104,'Drap!','#fff',26,.35);return}
+ for(const m of[...M]){const dx=(m.x-P.x)*P.d,cy=m.boss?m.y-56:m.y-34;if(dx>-10&&dx<70+m.r&&Math.abs(cy-P.y+45)<m.r+40){traf(m,1);return}}
+ for(const q of Q)if(!q.dar&&(q.x-P.x)*P.d>-10&&Math.abs(q.x-P.x)<110&&Math.abs(q.y-P.y+40)<70){q.t=0;iskry(q.x,q.y,6,['#fff','#bfeaff'])}}
+function sciany(py){for(const o of O){const top=GY-WYS[o.typ],b=SZER[o.typ]+28,dx=P.x-o.x;if(Math.abs(dx)>=b||P.y<=top)continue;if(py<=top+1&&P.vy>=0&&o.typ=='mur'){P.y=top;P.vy=0;P.kojot=.1}else P.x=Math.max(34,Math.min(W-34,o.x+(dx<0?-b:b)))}}
+function przeszkoda(o){const c=g,h=WYS[o.typ];c.save();c.translate(o.x+(o.dr>0&&!spokoj?Math.sin(o.dr*90)*4:0),GY+5);const u=Math.min(1,o.ur*2);c.scale(u,u);
+ if(o.typ=='drzewo'){const K=[['#3f9d4b','#66bf5c','#8a5631'],['#d9662f','#f49a48','#6b3f3a'],['#6f5bd0','#a493f5','#5a7f95'],['#e0a020','#f7cf4e','#7a4a30'],['#2fb5a8','#6fe0d2','#5b4a3a'],['#c94f8a','#f08cbd','#5a3550'],['#4f7cd8','#86aef5','#334a6e']][S%7];
+  c.beginPath();c.moveTo(-30,0);c.quadraticCurveTo(-17,-10,-17,-40);c.lineTo(-15,-120);c.lineTo(15,-120);c.lineTo(17,-40);c.quadraticCurveTo(17,-10,30,0);c.closePath();c.fillStyle=K[2];c.fill();c.save();c.clip();c.globalAlpha=.25;c.fillStyle='#000';c.fillRect(4,-130,30,130);c.restore();obrys(c);
+  const l=[[-34,-122,28],[34,-124,28],[0,-116,28],[-18,-156,28],[20,-158,27]];for(const p of l)kolo(c,p[0],p[1],p[2]+3,INK);for(const p of l)kolo(c,...p,K[0]);for(const p of l)kolo(c,p[0]-7,p[1]-8,p[2]*.45,K[1])}
+ else{const K=S==2?['#a9a4d4','#c9c5ea']:['#c95f45','#e58466'];rr(c,-36,-h,72,h,5,K[0]);c.save();c.clip();for(let j=0;j<5;j++)for(let i=-1;i<3;i++){rr(c,-46+i*32+(j%2)*16,-h+3+j*20,28,15,3,K[1])}c.restore();rr(c,-36,-h,72,h,5);obrys(c);rr(c,-42,-h-4,84,14,5,'#f1e2c8');obrys(c)}
+ for(let i=0;i<o.max-o.hp;i++)for(let j=0;j<3;j++){const y=-30-i*22;c.beginPath();c.moveTo(-12+j*8,y-9);c.lineTo(-7+j*8,y+9);c.lineWidth=4;c.strokeStyle='#fff3dc';c.lineCap='round';c.stroke()}
+ c.restore()}
+function skok(){if(P.y>=GY-1||P.kojot>0){P.vy=-(430+U.kod.silaSkoku*62);P.kojot=0;P.y-=2;ton(260,560,.13,'sine',.12)}}
+function dodaj(){const T=SWIATY[S].typy,typ=T[Math.floor(R()*T.length)],L=R()<.5,v=(34+U.kod.szybkoscStworkow*19)*(.85+R()*.35);
+ M.push({typ,x:L?-40:W+40,y:typ=='kapec'?GY-70-R()*60:GY,by:0,d:L?1:-1,v:v*({ufolud:1.45,kapec:1.2}[typ]||1),vy:0,t:R()*9,r:typ=='kapec'?30:32,hp:typ=='brokul'||typ=='ufolud'?2:1,kol:['#e8574a','#3f7fd0','#8d5bc9'][nr++%3],bl:0});M.at(-1).by=M.at(-1).y}
+function dajBoss(){const w=SWIATY[S];const hpB=Math.round(w.hp*1.6);boss={typ:w.boss,boss:1,x:W+130,y:w.boss=='kot'?GY-150:GY,d:-1,v:75+U.kod.szybkoscStworkow*14,vy:0,t:0,r:w.boss=='tata'?50:62,hp:hpB,max:hpB,bl:0,at:2.5};M.push(boss);napis={a:w.bn,b:w.boss=='tata'?'Aria! Do domu! Na smycz!':'O nie, szef stworków!',t:2.4};melodia([196,185,175,165])}
+/* siła psa: spada w walce, wraca po wypiciu wody */
+function zmecz(ile){if(koniec||P.spi>0||P.pad)return;const bylo=P.sila;P.sila=Math.max(0,P.sila-ile*U.kod.zmeczenie);if(bylo>=35&&P.sila<35)mow(P.x,P.y-130,'Ale mi się chce pić!','#9fe3ff',28,1.8);
+ if(P.sila<=0){P.spi=4;P.vx=0;napis={a:imie()+' zasypia!',b:'Szybko! Klikaj HAU, żeby obudzić psa!',t:2.2};ton(400,120,.7,'sine',.14)}}
+function woda(dt){if(koniec)return;const ile=Q.filter(q=>q.typ=='miska').length;P.mis-=dt;if(ile<1&&P.sila<35)P.mis=Math.min(P.mis,1);if(P.mis<0){P.mis=9;if(ile<2){let x=0;for(let i=0;i<20;i++){x=70+R()*(W-140);if(Math.abs(x-P.x)>130&&!O.some(o=>Math.abs(o.x-x)<80))break}Q.push({typ:'miska',x,y:-20,vx:0,vy:0,r:16,dar:1,t:1e6})}}
+ if(P.spi>0){P.spi-=dt;if(tap.h){tap.h=0;P.spi-=.35;mow(P.x+R()*60-30,P.y-90,'Hej!','#fff',22,.4)}if(R()<dt*2.5)mow(P.x+P.d*40,P.y-70,'Zzz','#9fe3ff',26,1.2);for(const m of M)if(!m.boss&&R()<dt*3)m.d=P.x>m.x?1:-1;if(P.spi<=0){P.spi=0;P.sila=45;P.inv=Math.max(P.inv,1);mow(P.x,P.y-120,'Pobudka!','#ffe14d',30,1.1);melodia([523,784])}}}
+function traf(m,ile){if(m.out)return;if(m.boss)zmecz(.8);m.hp-=ile;m.bl=.15;iskry(m.x,m.y-40,5,['#fff','#ffe14d']);
+ if(m.hp>0){if(m.typ=='tata'&&R()<.3)mow(m.x,m.y-250,['Aria, siad!','Moja nogawka!','Hej, to łaskocze!','Cicho, sąsiedzi śpią!'][nr++%4],'#fff',26,1.1);if(!m.boss){m.x+=m.d*-26}ton(180,90,.08,'square',.06);return}
+ if(m.typ=='kot'){Object.assign(m,{typ:'kocur',hp:18,max:18,at:2,vy:-300,v:m.v*.9,bl:.3,nowy:1});Q=[];iskry(m.x,m.y-40,50,['#a9aed0','#ffc93c','#ff5d73','#fff']);if(!spokoj)trzes=.5;P.inv=Math.max(P.inv,1.5);napis={a:'Groźny Kot Drapacz',b:'Spodek się zepsuł, teraz kot jest zły!',t:2.6};ton(900,250,.7,'sawtooth',.12);return}
+ if(m.typ=='tata'){Object.assign(m,{ok:1,out:1,hp:0,d:P.x>m.x?1:-1});M=[];boss=null;Q=[];tataOk=m;pkt+=1000;koniec=3.6;P.inv=9;iskry(m.x,m.y-150,60,['#ff5d73','#ffb3c0','#ffc93c','#fff']);napis={a:'Tata się poddaje!',b:'„Dobra, idziemy na spacer!”',t:3.4};melodia([523,659,784,1047,784,1047]);return}
+ m.out=1;M=M.filter(q=>q!=m);kombo=komboT>0?kombo+1:1;komboT=2.2;const p=(m.boss?500:50)*Math.min(kombo,5);pkt+=p+(m.boss?0:15);super_=Math.min(10,super_+1);
+ Z.push({x:m.x,y:m.y,m,vx:(m.x<P.x?-1:1)*300,vy:-430,t:1.2});iskry(m.x,m.y-40,m.boss?60:16,['#ff5d73','#ffc93c','#58c9f3','#7bd66a','#fff']);
+ ton(300,900,.16,'triangle',.12);mow(m.x,m.y-104,m.boss?'Uciekam!':TEKSTY[m.typ][nr++%TEKSTY[m.typ].length],'#fff',24,1.3);mow(m.x,m.y-74,'+'+p+(kombo>1?'  x'+Math.min(kombo,5):''),'#ffe14d',22,.9);
+ if(m.boss){boss=null;Q=[];koniec=2.2;P.inv=9;melodia([523,659,784,1047])}
+ else{zrob++;zmecz(5);if(R()<.22)Q.push({typ:R()<.55?'skarpeta':'kielbasa',x:m.x,y:m.y-40,vx:0,vy:-260,r:24,dar:1,t:9})}}
+function laserRys(m){const h=m.lb>0?26:m.lc>0?6:0;if(!h)return;const x0=m.x,x1=m.x+(m.ld||1)*W*1.5;g.save();g.globalAlpha=m.lb>0?1:.4+.4*Math.sin(czas*30);g.fillStyle=m.lb>0?'#ff3b5c':'#ffb3c0';g.fillRect(Math.min(x0,x1),m.y-70-h/2,Math.abs(x1-x0),h);g.restore()}
+function ala(){if(P.inv>0||P.gryz>0||koniec)return;P.hp--;P.inv=1.6;P.vy=-300;kombo=0;if(!spokoj)trzes=.25;ton(700,300,.25,'sine',.14);mow(P.x,P.y-110,'Oj!','#fff',28,.8);if(P.hp<=0){koniec=1;P.pad=1}}
+
+function krok(dt){czas+=dt;if(!P.czeka)for(const k of['duza','mala','lata','disco'])P[k]-=dt;if(kolejka.length&&(kolT-=dt)<=0){kolT=.6;const c=kolejka.shift();if(c.opis){napis=null;P.opis={txt:c.opis,t:2.8};P.stoi=Math.max(P.stoi,2.6)}c.f()}P.stoi-=dt;if(P.dym&&(P.dym.t-=dt)<=0)P.dym=null;if(P.opis&&(P.opis.t-=dt)<=0)P.opis=null;
+ // po programie gra czeka, aż gracz coś naciśnie
+ if(P.czeka&&!kolejka.length&&P.stoi<=0){if(Object.values(key).some(v=>v)||tap.h||tap.g){P.czeka=0;P.inv=1;napis={a:'Gramy!',b:'',t:.7}}else if(!napis||napis.stoi)napis={a:'Gra czeka',b:'Naciśnij strzałkę, żeby grać dalej',t:.6,stoi:1}}
+ const stoi=P.stoi>0||P.czeka;if(stoi)P.inv=Math.max(P.inv,.05);P.t+=dt;P.cd-=dt;P.inv-=dt;P.kielb-=dt;P.gryz-=dt;P.cdD-=dt;P.drap-=dt;P.cdK-=dt;P.kopie-=dt;P.cdG-=dt;P.sk-=dt;P.b=Math.max(0,P.b-dt*5);komboT-=dt;trzes=Math.max(0,trzes-dt);if(napis&&(napis.t-=dt)<0)napis=null;
+ if(!stoi)woda(dt);
+ if(!stoi&&!P.pad){const u=U.ul||{};if(u.misiu||u.tata){P.misT=(P.misT||10)-dt;if(P.misT<=0){P.misT=10;P.sila=Math.min(100,P.sila+25);mow(P.x,P.y-150,'Miś: woda!','#9fe3ff',24,1.2)}}
+  if(u.mama||u.tata){P.mamaT=(P.mamaT||15)-dt;if(P.mamaT<=0){P.mamaT=15;if(P.hp<9){P.hp++;mow(P.x,P.y-150,'Mama: karma!','#ffb3c0',24,1.2)}}}
+  if(u.tata){pkt+=dt*50/60;P.kosT=(P.kosT||0)+dt;if(P.kosT>5){P.kosT=0;zapisz()}}}
+ const ruch=P.pad||P.spi>0?0:(key.p?1:0)-(key.l?1:0),v=(150+U.kod.szybkoscPsa*42)*(U.ul&&U.ul.buty?1.25:1);P.vx+=(ruch*v-P.vx)*Math.min(1,dt*14);if(ruch)P.d=ruch;P.x=Math.max(34,Math.min(W-34,P.x+P.vx*dt));
+ P.kojot=P.y>=GY-1?.1:(P.kojot||0)-dt;P.vy+=(P.lata>0?480:S==2?1250:1700)*dt;const py=P.y;P.y+=P.vy*dt;if(P.y>GY){P.y=GY;P.vy=0}if(P.slipT>0){P.slipT-=dt;P.x+=P.slipD*150*dt}for(const p of SL){p.t-=dt;if(P.y>=GY-2&&Math.abs(P.x-p.x)<26){P.slipT=1;P.slipD=p.d}}SL=SL.filter(p=>p.t>0);sciany(py);for(const o of[...O]){o.ur+=dt;o.dr-=dt;if(boss&&Math.abs(boss.x-o.x)<80&&boss.y>GY-90)rozwal(o)}if(!boss&&(odr-=dt)<0){odr=14;if(O.length<2)rosnij()}
+ if(P.spi>0)for(const k in key)if('scvkjter'.includes(k))key[k]=0;
+ P.cdT=(P.cdT||0)-dt;P.cdE=(P.cdE||0)-dt;if(!P.czeka){wyp.dom=Math.max(0,wyp.dom-dt);wyp.lod=Math.max(0,wyp.lod-dt)}
+ if(key.j||tap.j){key.j=tap.j=0;if(wyp.skok>0&&P.y>=GY-1){wyp.skok--;P.vy=-1000;P.kojot=0;mow(P.x,P.y-130,'WIELKI SKOK!','#ffe14d',34,1.1);ton(200,900,.3,'sine',.14)}}
+ if(key.t||tap.t){key.t=tap.t=0;if(wyp.dom>0&&P.cdT<=0){P.cdT=6;P.x=W*.3;P.vx=0;P.inv=Math.max(P.inv,1);mow(P.x,P.y-120,'Jestem w domu!','#9fe3ff',30,1.2);iskry(P.x,P.y-60,30,['#9fe3ff','#fff'])}}
+ if(key.e||tap.e){key.e=tap.e=0;if(wyp.lod>0&&P.cdE<=0){P.cdE=15;mow(P.x+P.d*120,P.y-150,'Lodówka otwarta!','#9fe3ff',30,1.2);for(let i=0;i<3;i++)lec(i%2?'skarpeta':'kielbasa')}}
+ if(key.r||tap.r){key.r=tap.r=0;if(wyp.lik>0){wyp.lik--;mow(P.x,P.y-130,'LIK ARII!','#ff5d73',34,1.2);iskry(P.x,P.y-40,40,['#ff5d73','#ffe14d','#fff']);for(const m of[...M])if(!m.boss&&Math.abs(m.x-P.x)<300)traf(m,99)}}
+ if(!P.pad&&!(P.spi>0)){if(key.g||tap.g)skok();if(key.h||tap.h)hau();tap.g=tap.h=0;if(key.c){key.c=0;gryz()}if(key.v){key.v=0;drap()}if(key.k){key.k=0;kop()}if(key.s){key.s=0;superHau()}}
+ const w=SWIATY[S];
+ if(!koniec){nast-=stoi?0:dt;if(wypusc<w.ile+zapas){if(nast<0&&M.length<4+S){dodaj();wypusc++;nast=(1.7-S*.2)*(.7+R()*.6)}}else if(!boss&&!M.length)dajBoss()}
+ else if((koniec-=dt)<=0){koniec=0;return P.pad?przegrana():wygrana()}
+ if(!stoi)for(const m of[...M]){m.t+=dt;m.bl-=dt;
+  if(m.boss)szef(m,dt);else{
+   if(m.x<30)m.d=1;if(m.x>W-30)m.d=-1;if(m.typ=='ufolud'&&R()<dt*.7&&m.x>60&&m.x<W-60)m.d=P.x>m.x?1:-1;
+   if(m.typ=='brokul'){m.vy+=1300*dt;m.y+=m.vy*dt;if(m.y>=GY){m.y=GY;m.air=0;if((m.h=(m.h??.3)-dt)<0){m.vy=-430;m.h=.35;m.air=1}}m.x+=m.d*m.v*(m.air?1.7:.15)*dt}
+   else m.x+=m.d*m.v*dt;
+   if(m.typ=='kapec')m.y=m.by+Math.sin(m.t*3)*34}
+  if(m.out)continue;
+  const cy=m.boss?m.y-56:m.y-34,dx=m.x-P.x,dy=cy-(P.y-38);
+  if(!P.pad&&dx*dx+dy*dy<(m.r*.82+26)**2){if(!m.boss&&P.vy>120&&P.y<m.y-14){traf(m,9);P.vy=-560;P.y-=4}else if(P.duza>0&&!m.boss)traf(m,9);else ala()}}
+ for(const b of B){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=b.fala?dt*W*1.6:dt*46;if(b.fala)continue;
+  for(const m of[...M]){if(b.h.has(m))continue;const cy=m.boss?m.y-56:m.y-34;if(Math.hypot(m.x-b.x,cy-b.y)<m.r+b.r*.8){b.h.add(m);traf(m,ogienDmg());if(m.boss)b.t=0}}
+  for(const q of Q)if(!q.dar&&Math.hypot(q.x-b.x,q.y-b.y)<q.r+b.r){q.t=0;iskry(q.x,q.y,6,['#fff','#bfeaff'])}}
+ B=B.filter(b=>b.t>0);
+ for(const q of Q){if(q.t<=0||stoi&&!q.dar)continue;q.t-=dt;q.vy+=(q.lek?60:700)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.y>GY-q.r){q.y=GY-q.r;q.vy=q.dar?0:-Math.abs(q.vy)*.72}if(q.dar)q.x=Math.max(30,Math.min(W-30,q.x));
+  if(!P.pad&&!(P.spi>0&&q.dar)&&!(q.typ=='miska'&&P.sila>85)&&Math.hypot(q.x-P.x,q.y-(P.y-40))<q.r*.8+(q.typ=='miska'?40:28)){if(q.dar){q.t=0;melodia([660,880]);if(q.typ=='miska'){P.sila=Math.min(100,P.sila+60);P.mis=Math.max(P.mis,5);mow(P.x,P.y-120,'Chlip, chlip! Siła wraca','#9fe3ff',26,1.4);iskry(q.x,q.y,14,['#58c9f3','#bfeaff','#fff'])}else if(q.typ=='skarpeta'){P.sk=2;P.hp=Math.min(9,P.hp+1);mow(P.x,P.y-120,'Skarpeta! +1 serce','#ffb3c0',26)}else{P.kielb=8;mow(P.x,P.y-120,'Potrójne HAU!','#ffe14d',28,1.4)}}else if(P.inv<=0){q.t=0;ala()}}}
+ Q=Q.filter(q=>q.t>0&&q.x>-80&&q.x<W+80);
+ for(const z of Z){z.t-=dt;z.vy+=900*dt;z.x+=z.vx*dt;z.y+=z.vy*dt}Z=Z.filter(z=>z.t>0);
+ for(const f of F){f.t-=dt;f.vy+=700*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}F=F.filter(f=>f.t>0);
+ for(const n of N){n.t-=dt;n.y-=34*dt}N=N.filter(n=>n.t>0)}
+
+function szef(m,dt){m.at-=dt;
+ if(m.typ=='slimak'){m.d=P.x>m.x?1:-1;m.x+=m.d*m.v*.45*dt;m.y=GY;m.tr=(m.tr||0)-dt;if(m.tr<=0){m.tr=.5;SL.push({x:m.x,d:m.d,t:5})}if(m.at<0){m.at=2.4;Q.push({typ:'klebek',x:m.x+m.d*60,y:m.y-60,vx:m.d*(120+R()*120),vy:-120,r:20,t:4.5})}}
+ if(m.typ!='tata'&&m.typ!='slimak'){
+  if(!m.faza2&&m.hp<m.max/2){m.faza2=1;m.v*=1.3;mow(m.x,m.y-200,'PRZEMIANA!','#ff5d73',40,1.6);trzes=.6;iskry(m.x,m.y-80,80,['#ff5d73','#ffe14d','#fff']);ton(120,500,.6,'sawtooth',.14)}
+  if(m.faza2){m.lt=(m.lt??2.5)-dt;if(m.lt<=0){m.lt=3.5;m.lc=.8}
+   if(m.lc>0){m.lc-=dt;m.ld=P.x>m.x?1:-1;if(m.lc<=0){m.lb=.45;ton(90,700,.45,'sawtooth',.12)}}
+   if(m.lb>0){m.lb-=dt;if(P.y>m.y-60&&(P.x-m.x)*m.ld>0)ala()}}}const strona=P.x>m.x?1:-1,sz=(typ,vx,vy,r,o)=>Q.push({typ,x:m.x+m.d*60,y:m.y-60,vx,vy,r,t:6,...o});
+ if(m.typ=='odkurzacz'){if(m.ssie>0){m.ssie-=dt;m.d=strona;if(!P.pad)P.x+=(m.x>P.x?1:-1)*95*dt;if(R()<dt*30)F.push({x:m.x+m.d*(110+R()*200),y:GY-10-R()*90,vx:-m.d*300,vy:-60,t:.35,k:'#fff',r:4});if(m.ssie<=0){m.ssie=0;for(let i=0;i<2+(m.hp<m.max/2);i++)sz('kurz',m.d*(150+i*110),-220-i*70,19)}}
+  else{m.x+=m.d*m.v*dt;if(m.at<0&&m.x>90&&m.x<W-90){m.ssie=1.3;m.at=4;mow(m.x,m.y-150,'Wciągam!','#fff',26)}}}
+ if(m.typ=='wanna'){m.vy+=1100*dt;m.y+=m.vy*dt;if(m.y>=GY){if(m.vy>200&&!spokoj)trzes=.12;m.y=GY;m.vy=0;if(m.at<0){m.d=strona;m.vy=-560;m.at=1.5;for(let i=0;i<2+(m.hp<m.max/2);i++)sz('banka',(R()-.5)*300+m.d*90,-130-R()*90,22,{lek:1,t:4})}}else m.x+=m.d*m.v*1.7*dt}
+ if(m.typ=='kot'){m.x+=m.d*m.v*1.35*dt;m.y=GY-88+Math.sin(m.t*1.1)*78-20;if(m.at<0){m.at=m.hp<m.max/2?1.05:1.6;Q.push({typ:'klebek',x:m.x,y:m.y-20,vx:strona*(80+R()*130),vy:0,r:20,t:4.5})}}
+ if(m.typ=='tata'){m.sm=(m.sm||0)-dt;if(m.sm>0){const L=smycz(m),dx=(P.x-m.x)*m.d;if(L>40&&dx>20&&dx<L+30&&P.y>GY-46&&P.inv<=0&&P.gryz<=0&&!P.pad&&!koniec){mow(m.x,m.y-250,'Mam cię!','#ffe14d',30);ala()}}
+  else{if(Math.abs(P.x-m.x)>120)m.d=strona;m.x+=m.d*m.v*(m.hp<m.max/2?1.25:.95)*dt;
+   if(m.at<0){m.d=strona;m.nr=(m.nr||0)+1;if(m.nr%3){m.sm=1.35;m.at=2.9;mow(m.x,m.y-250,'Aria, na smycz!','#fff',28,1.2);ton(500,700,.2,'triangle',.12)}
+    else{m.at=2;mow(m.x,m.y-250,'Kapcie, lećcie!','#fff',28);for(let i=0;i<2+(m.hp<m.max/2);i++)Q.push({typ:'papuc',x:m.x+m.d*50,y:m.y-120,vx:m.d*(130+i*120),vy:-240-i*60,r:19,t:4})}}}}
+ if(m.typ=='kocur'){m.tnie=(m.tnie||0)-dt;m.vy+=1200*dt;m.y+=m.vy*dt;if(m.y>=GY){if(m.vy>250&&!spokoj)trzes=.15;m.y=GY;m.vy=0;
+   if(m.at<0){m.d=strona;m.at=m.hp<m.max/2?1.3:1.9;m.nr=(m.nr||0)+1;if(m.nr%3==0){m.vy=-660;mow(m.x,m.y-190,'MIAAAU!','#e6ff3d',34);ton(500,900,.25,'sawtooth',.09);ton(900,300,.35,'sawtooth',.09,.25)}else{m.tnie=.4;mow(m.x,m.y-190,'Drap!','#e6ff3d',30);ton(1200,200,.15,'sawtooth',.08);Q.push({typ:'pazury',x:m.x+m.d*80,y:GY-26,vx:m.d*330,vy:0,r:26,t:4})}}
+   else if(m.tnie<0)m.x+=m.d*m.v*.6*dt}else m.x+=m.d*m.v*2.6*dt}
+ m.sk=(m.sk??7)-dt;if(m.sk<0){m.sk=9;Q.push({typ:'skarpeta',x:60+R()*(W-120),y:-20,vx:0,vy:0,r:24,dar:1,t:9})}
+ if(m.x<90)m.d=1;if(m.x>W-90)m.d=-1}
+
+function rys(){tlo=tlo||malujTlo(S);g.save();if(trzes>0)g.translate((R()-.5)*14,(R()-.5)*10);g.drawImage(tlo,0,0,W,H);
+ if(S==0){g.globalAlpha=.9;for(let i=0;i<4;i++){const x=(i*W*.33+czas*(9+i*3))%(W+240)-120,y=GY-330+i%2*70;for(const p of[[-36,6,24],[0,-8,34],[38,5,26],[4,10,34]])kolo(g,x+p[0],y+p[1],p[2],'#fff',p[2]*.75)}g.globalAlpha=1}
+ if(S==1)for(let i=0;i<12;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(czas*1.6+i));kolo(g,(i*97+Math.sin(czas*.6+i)*40)%W,GY-30-(i*53)%190+Math.sin(czas+i*2)*14,4,'#fff2a0')}g.globalAlpha=1;
+ if(stan=='menu'){const T=['budzik','brokul','kapec'];T.forEach((t,i)=>{const x=(i*W/3+czas*46)%(W+120)-60;stwor({typ:t,x,y:t=='kapec'?GY-90+Math.sin(czas*3)*20:GY+30,d:1,t:czas+i,kol:'#3f7fd0',bl:0})});g.restore();return}
+ if(P.disco>0){g.fillStyle=`hsla(${(czas*70)%360},90%,55%,.35)`;g.fillRect(0,0,W,H)}
+ for(const d of D)dziura(d);for(const o of O)przeszkoda(o);for(const p of SL){g.globalAlpha=Math.min(1,p.t)*.65;kolo(g,p.x,GY+4,22,'#7ee06a');g.globalAlpha=1}for(const m of M){stwor(m);if(m.boss)laserRys(m)}if(tataOk){tataOk.t+=.016;stwor(tataOk);for(let i=0;i<3;i++){const y=(czas*50+i*40)%120;g.globalAlpha=1-y/120;tx('♥',tataOk.x-40+i*40,GY-240-y,34,'#ff5d73');g.globalAlpha=1}}
+ for(const q of Q){g.save();g.translate(q.x,q.y);if(q.dar&&q.t<2&&Math.sin(q.t*22)>0)g.globalAlpha=.3;
+  if(q.typ=='skarpeta'){kolo(g,0,0,34,'rgba(255,255,255,.55)');g.rotate(Math.sin(czas*4)*.2);g.translate(-5,-3);skarpetka(g)}
+  if(q.typ=='pazury'){g.scale(Math.sign(q.vx),1);for(const i of[0,1,2]){g.beginPath();g.moveTo(-26+i*15,24);g.quadraticCurveTo(14+i*15,0,-20+i*15,-28);g.quadraticCurveTo(-2+i*15,0,-26+i*15,24);g.fillStyle='#e6ff3d';g.fill();obrys(g)}}
+  if(q.typ=='miska'){g.translate(0,3);g.beginPath();g.moveTo(-25,-9);g.lineTo(25,-9);g.lineTo(33,14);g.lineTo(-33,14);g.closePath();g.fillStyle='#e8432e';g.fill();obrys(g);kolo(g,0,-9,25,'#fff',8);obrys(g);kolo(g,0,-8,20,'#58c9f3',5);kolo(g,-6,-9,7,'#d6f5ff',1.8);g.save();g.translate(0,4);g.scale(.42,.42);znalezisko('kosc');g.restore();const y=(czas*1.2)%1;g.globalAlpha=1-y;g.beginPath();g.moveTo(0,-44+y*20);g.quadraticCurveTo(11,-28+y*20,0,-24+y*20);g.quadraticCurveTo(-11,-28+y*20,0,-44+y*20);g.fillStyle='#58c9f3';g.fill();obrys(g,2)}
+  if(q.typ=='kielbasa'){g.beginPath();g.arc(0,-16,24,.35,PI-.35);g.lineCap='round';g.lineWidth=22;g.strokeStyle=INK;g.stroke();g.lineWidth=16;g.strokeStyle='#d2553a';g.stroke();g.beginPath();g.arc(0,-19,24,.8,PI-.9);g.lineWidth=3;g.strokeStyle='#ffa383';g.stroke()}
+  if(q.typ=='kurz'){g.rotate(czas*5);for(let i=0;i<7;i++)kolo(g,Math.cos(i*.9)*11,Math.sin(i*.9)*11,10,i%2?'#8c8794':'#aaa5b2');g.rotate(-czas*5);oczy(g,0,-1,6,0,1)}
+  if(q.typ=='papuc'){g.rotate(czas*8);rr(g,-22,2,44,10,5,'#7b4a2b');obrys(g);g.beginPath();g.moveTo(-2,3);g.quadraticCurveTo(0,-15,12,-14);g.quadraticCurveTo(24,-10,22,3);g.closePath();g.fillStyle='#4f8fd6';g.fill();obrys(g)}
+  if(q.typ=='banka'){g.globalAlpha=.55;kolo(g,0,0,q.r,'#c9f0ff');g.globalAlpha=1;kolo(g,0,0,q.r);g.lineWidth=3;g.strokeStyle='#fff';g.stroke();kolo(g,-8,-8,5,'#fff')}
+  if(q.typ=='klebek'){g.rotate(q.x*.05);kolo(g,0,0,q.r,'#ff5d9c');obrys(g);for(const a of[-9,0,9]){g.beginPath();g.ellipse(0,0,q.r,Math.abs(a)+2,a*.1,0,PI);g.lineWidth=2;g.strokeStyle='#b52f68';g.stroke()}}
+  g.restore()}
+ for(const z of Z){g.save();g.globalAlpha=Math.min(1,z.t*2);g.translate(z.x,z.y);if(z.znal){g.rotate(z.t*4);znalezisko(z.znal);g.restore();continue}g.rotate((1.2-z.t)*9);const s=.4+z.t*.5;g.scale(s,s);g.translate(0,34);RYS[z.m.typ](g,z.m);g.restore()}
+ kolo(g,P.x,GY+7,Math.max(12,42-(GY-P.y)*.12),'rgba(30,15,50,.28)',7);
+ if(!(P.inv>.06&&!koniec&&Math.sin(P.t*34)>.2)){g.save();if(P.pad||P.kopie>0){g.translate(P.x,P.y);g.rotate(P.pad?-.12:P.d*.2);g.translate(-P.x,-P.y)}pies(g,P.x,P.y+4,P.duza>0?2.1:P.mala>0?.55:1.08,P.d,{t:P.t,run:Math.abs(P.vx)>40&&!(P.kopie>0),kopie:P.kopie>0,air:!(P.kojot>.05),drap:P.drap>0,bark:Math.min(1,P.b),gryz:P.gryz>0,skarpeta:P.sk>0,spi:P.spi>0,zm:P.sila<35,czapka:!!(U.ul&&U.ul.czapka)});g.restore()}
+ if(P.drap>0){const a=1-P.drap/.2;g.save();g.translate(P.x+P.d*58,P.y-44);g.scale(P.d,1);for(const i of[0,1,2]){g.beginPath();g.arc(-34+i*15,0,46,-1+a*.5,.1+a*.8);g.lineCap='round';g.lineWidth=10;g.strokeStyle=INK;g.stroke();g.lineWidth=5;g.strokeStyle='#fff';g.stroke()}g.restore()}
+ g.lineCap='round';for(const b of B){g.globalAlpha=Math.min(1,b.t*3);if(b.fala){kolo(g,b.x,b.y,b.r);g.lineWidth=20;g.strokeStyle='#ffe14d';g.stroke();continue}const a=Math.atan2(b.vy,b.vx);for(let i=0;i<3;i++){g.beginPath();g.arc(b.x-Math.cos(a)*(i*15+b.r*.5),b.y-Math.sin(a)*i*15,b.r*(1-i*.24),a-.85,a+.85);g.lineWidth=13-i*2;g.strokeStyle=INK;g.stroke();g.lineWidth=7-i;g.strokeStyle=i?'#fff':(U.ul&&U.ul.ogien2?'#58c9f3':U.ul&&U.ul.ogien1?'#ff7a3c':'#ffe14d');g.stroke()}}g.globalAlpha=1;
+ for(const f of F){g.globalAlpha=Math.min(1,f.t*3);kolo(g,f.x,f.y,f.r,f.k)}g.globalAlpha=1;
+ for(const n of N){g.globalAlpha=Math.min(1,n.t*3);tx(n.s,n.x,n.y,n.w,n.k,'center',1)}g.globalAlpha=1;g.restore();
+ if(P.opis)tabliczka();if(P.dym)dymek();
+ // licznik
+ for(let i=0;i<Math.max(P.hp,U.kod.liczbaSerc);i++){g.save();g.translate(30+i*30,32);g.beginPath();g.moveTo(0,12);g.bezierCurveTo(-22,-4,-9,-19,0,-7);g.bezierCurveTo(9,-19,22,-4,0,12);g.fillStyle=i<P.hp?'#ff4d63':'rgba(43,29,58,.35)';g.fill();obrys(g);g.restore()}
+ rr(g,18,54,150,20,10,'#fff8e6');if(super_){g.save();g.clip();g.fillStyle=super_>=10?(Math.sin(czas*10)>0?'#e8432e':'#ff7a3c'):'#ffc93c';g.fillRect(18,54,15*super_,20);g.restore()}rr(g,18,54,150,20,10);obrys(g);tx(super_>=10?'SUPER HAU: X!':'Super Hau',93,69,14,'#fff');
+ rr(g,18,80,150,20,10,'#fff8e6');g.save();g.clip();g.fillStyle=P.sila<35&&Math.sin(czas*10)>0?'#ff5d73':'#3aa8e6';g.fillRect(18,80,1.5*P.sila,20);g.restore();rr(g,18,80,150,20,10);obrys(g);tx(P.spi>0?'Zzz...':'Siła',93,95,14,'#fff');
+ {const y=W<700?172:126;g.save();g.translate(38,y-7);g.scale(.6,.6);znalezisko('kosc');g.restore();tx(kosci+'   Dziury: '+D.filter(d=>d.hp<=0).length+' z '+D.length,64,y,19,'#fff','left')}
+ tx('Punkty: '+pkt,W-(110/sk+12),36,24,'#fff','right');
+ if(boss){const b=Math.min(380,W-290),x=(W-b)/2;tx(boss.typ=='kocur'?'Groźny Kot Drapacz':boss.typ=='tata'?'Cierpliwość taty':SWIATY[S].bn,W/2,108,24,'#fff');rr(g,x,118,b,20,10,'#fff8e6');g.save();g.clip();g.fillStyle='#e8432e';g.fillRect(x,118,b*Math.max(0,boss.hp)/boss.max,20);g.restore();rr(g,x,118,b,20,10);obrys(g)}
+ else if(!koniec)tx('Stworki: '+zrob+' z '+(SWIATY[S].ile+zapas),W-(110/sk+12),64,19,'#fff','right');
+ if(napis){g.globalAlpha=Math.min(1,napis.t*2);tx(napis.a,W/2,GY-230,W<700?44:58,'#fff');tx(napis.b,W/2,GY-192,26,'#ffe14d');g.globalAlpha=1}}
+function stwor(m){g.save();if(m.y<=GY&&stan!='menu')kolo(g,m.x,GY+6,m.boss?80:28,'rgba(30,15,50,.25)',m.boss?10:6);g.translate(m.x,m.y+3);g.scale(m.d*(m.bl>0?1.12:1),m.bl>0?.9:1);RYS[m.typ](g,m);g.restore()}
+function tx(s,x,y,w,k,al='center',br=0){g.font='800 '+w+'px "Baloo 2","Trebuchet MS",sans-serif';if(br){const h=g.measureText(s).width/2+8;x=Math.max(h,Math.min(W-h,x))}g.textAlign=al;g.lineJoin='round';g.lineWidth=w*.24;g.strokeStyle=INK;g.strokeText(s,x,y);g.fillStyle=k;g.fillText(s,x,y)}
+
+/* ====== OKIENKA ====== */
+function okno(t,p,ak,od=[]){$('iT').textContent=t;$('iP').textContent=p;const zr=(l,kl,f)=>{const b=document.createElement('button');b.textContent=l;if(kl)b.className=kl;b.onclick=f;return b};$('odp').replaceChildren(...od.map(o=>zr(o[0],'',o[1])));$('iA').replaceChildren(...ak.map((a,i)=>zr(a[0],i?'':'start',a[1])));idz('info')}
+const doMenu=()=>{zapiszZycie();P=null;S=od;tlo=null;idz('menu');odswiez()};
+function zapiszZycie(){const n=pkt-zapisanoPkt;if(n>0){U.zycie=(U.zycie||0)+n;zapisanoPkt=pkt;zapisz()}}
+const rek=()=>{const n=pkt>U.rekord;zapiszZycie();U.historia=[pkt,...(U.historia||[])].slice(0,500);if(n){U.rekord=pkt}zapisz();return (n?'Nowy rekord: '+pkt+'!':'Punkty: '+pkt+'. Rekord: '+U.rekord+'.')+' Wykopane kości: '+kosci+'.'};
+function przegrana(){okno('Czas na drzemkę!',rek()+' '+imie()+' odpoczywa i opowiada żart: '+ZARTY[nr++%ZARTY.length],[['Jeszcze raz',()=>{pkt=0;zapisanoPkt=0;swiat(S)}],['Menu',doMenu]])}
+function wygrana(){if(S<SWIATY.length-1&&U.swiat<=S){U.swiat=S+1;zapisz()}
+ if(S==SWIATY.length-1)return okno(imie()+' ratuje świat!','Tata się poddał i mówi: „Dobra, idziemy na najdłuższy spacer świata!”. '+rek(),[['Zagraj od nowa',()=>swiat(0,1)],['Menu',doMenu]]);
+ const z=ZAGADKI[S%ZAGADKI.length],dalej=ok=>{P.bonus=ok;if(ok)melodia([523,784]);okno(ok?'Brawo! Masz dodatkowe serce':'Prawie!',(ok?'':'Dobra odpowiedź: '+z.o[z.d]+'. ')+z.f,[['Dalej: '+SWIATY[S+1].n,()=>swiat(S+1)]])};
+ okno('Świat uratowany!','Zagadka za dodatkowe serce: '+z.p,[],z.o.map((o,i)=>[o,()=>dalej(i==z.d)]))}
+const pauza=()=>{if(stan=='gra')okno('Pauza',imie()+' drapie się za uchem i czeka.',[['Gram dalej',()=>idz('gra')],['Pisz komendy',()=>komendy('gra')],['Zmień kod gry',()=>kod('info')],['Menu',doMenu]])};
+let wroc='menu';
+function kod(z){wroc=z;linie();idz('kod')}
+function linie(){$('linie').innerHTML=ZMIENNE.map((z,i)=>`<div><code>let ${z[0]} = <b>${U.kod[z[0]]}</b>;<br>// ${z[4]}</code><button id="m${i}" data-i="${i}" data-k="-1" aria-label="Mniej: ${z[0]}">−</button><button id="p${i}" data-i="${i}" data-k="1" aria-label="Więcej: ${z[0]}">+</button></div>`).join('')}
+$('linie').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=ZMIENNE[b.dataset.i];U.kod[z[0]]=Math.max(z[2],Math.min(z[3],U.kod[z[0]]+ +b.dataset.k));if(P&&z[0]=='liczbaSerc')P.hp=U.kod.liczbaSerc;zapisz();linie();$(b.id).focus()};
+$('kodOk').onclick=()=>idz(wroc);$('kodReset').onclick=()=>{U.kod={...DOM};if(P)P.hp=U.kod.liczbaSerc;zapisz();linie()};
+$('kod1').onclick=()=>kod('menu');const SAM=['Witaj! Aria pilnuje podwórka. Strzałki: biegaj i skacz. Spacja: HAU, szczekanie na stworki.','C gryzie z bliska. V drapie: pazury niszczą drzewa i mury. Strzałka w dół kopie w kopczykach, w ziemi są kości.','Pasek siły spada w walce. Pij wodę z miski, bo zmęczony pies zasypia. X to SUPER HAU, gdy pasek jest pełny.','K otwiera komendy, a B sklep. Za punkty kupisz ulepszenia. Powodzenia!'];
+function samouczek(k,potem){if(k>=SAM.length)return potem();okno(`Samouczek ${k+1} z ${SAM.length}`,SAM[k],[['Dalej',()=>samouczek(k+1,potem)],['Pomiń',potem]],[['Nie pokazuj więcej',()=>{U.bezSamouczka=1;zapisz();potem()}]])}
+const odswSam=()=>{$('sam1').textContent=U.bezSamouczka?'Samouczek: wyłączony (kliknij, by włączyć)':'Samouczek: włączony (kliknij, by wyłączyć)'};
+$('sam1').onclick=()=>{U.bezSamouczka=!U.bezSamouczka;zapisz();odswSam()};odswSam();
+$('graj').onclick=()=>{dzwiek();if(U.bezSamouczka)swiat(od,1);else samouczek(0,()=>swiat(od,1))};$('pauza').onclick=pauza;
+$('imie').oninput=e=>{U.imie=e.target.value;zapisz()};$('imie').onkeydown=e=>{if(e.key=='Enter')$('graj').click()};
+const wybor=(id,l,p)=>{$(id).innerHTML=l.map((x,i)=>Array.isArray(x)?`<button data-i="${i}" style="--k:${x[0]}" aria-label="${x[1]}"></button>`:`<button data-i="${i}">${x}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){U[p]=+b.dataset.i;zapisz();odswiez();dzwiek();hauD();pB=1}}};
+let pB=0,od=0;$('swiaty').onclick=e=>{const b=e.target.closest('button');if(b){od=+b.dataset.i;S=od;tlo=null;odswiez()}};wybor('kol',KOLORY,'kolor');wybor('uszy',USZY,'uszy');wybor('latki',LATKI,'latki');
+function odswiez(){$('skad').hidden=!U.swiat;$('swiaty').innerHTML=SWIATY.slice(0,U.swiat+1).map((w,i)=>`<button data-i="${i}" aria-pressed="${i==od}">${w.n}</button>`).join('');$('imie').value=U.imie;for(const[id,p]of[['kol','kolor'],['uszy','uszy'],['latki','latki']])[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i==U[p]))}
+
+/* ====== KOMENDY GRACZA ====== */
+const lec=(typ)=>Q.push({typ,x:Math.max(50,Math.min(W-50,P.x+P.d*(130+R()*90))),y:60,vx:0,vy:0,r:typ=='miska'?16:24,dar:1,t:typ=='miska'?1e6:9});
+// czyta tekst na głos, jeśli przeglądarka to potrafi
+const powiedz=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';u.pitch=1.5;speechSynthesis.speak(u)}catch(e){}};
+// dymek z tekstem nad psem
+function dymek(){const d=P.dym;let w=40;g.font='800 '+w+'px "Baloo 2","Trebuchet MS",sans-serif';const mx=W-90,m0=g.measureText(d.txt).width;if(m0>mx)w*=mx/m0;const sz=Math.max(90,Math.min(m0,mx)+44),hy=P.y-(P.duza>0?235:P.mala>0?95:140),x=Math.max(sz/2+12,Math.min(W-sz/2-12,P.x+P.d*20)),px=P.x+P.d*30,k=spokoj?1:Math.min(1,(4.5-d.t)*7);
+ g.save();g.translate(px,hy);g.scale(k,k);g.translate(-px,-hy);g.beginPath();g.moveTo(px-16,hy-6);g.lineTo(px+P.d*6,hy+26);g.lineTo(px+16,hy-6);g.closePath();g.fillStyle='#fff';g.fill();obrys(g,5);rr(g,x-sz/2,hy-72,sz,70,24,'#fff');obrys(g,5);g.fillStyle='#fff';g.fillRect(px-12,hy-8,24,8);
+ g.font='800 '+w+'px "Baloo 2","Trebuchet MS",sans-serif';g.textAlign='center';g.fillStyle=INK;g.fillText(d.txt,x,hy-37+w*.33);g.restore()}
+function tabliczka(){const t='> '+P.opis.txt;g.font='600 22px Consolas,Menlo,monospace';const w=Math.min(W-40,g.measureText(t).width+40),y=matchMedia('(pointer:coarse)').matches?Math.max(150,GY-(P.duza>0?440:335)):GY+Math.min(48,H-GY-52);rr(g,W/2-w/2,y,w,42,12,INK);g.textAlign='center';g.fillStyle='#ffc93c';g.fillText(t,W/2,y+28,w-30)}
+const KOMENDY={ // nazwa: co robi. Tu można dopisać własną!
+ print:t=>{P.dym={t:4.5,txt:t};P.b=1;kolT=2.6;hauD();powiedz(t)},
+ hau:()=>{P.cd=0;hau()},
+ skok:()=>{if(P.y>=GY-1)skok()},
+ superhau:()=>{super_=10;superHau()},
+ gryz:()=>{P.cdG=0;gryz()},
+ skarpeta:()=>lec('skarpeta'),
+ kielbasa:()=>lec('kielbasa'),
+ woda:()=>lec('miska'),
+ olbrzym:()=>{P.mala=0;P.duza=10;mow(P.x,P.y-200,'Olbrzym!','#ffe14d',36,1.4);ton(120,60,.5,'sawtooth',.14)},
+ malutki:()=>{P.duza=0;P.mala=10;mow(P.x,P.y-90,'Pi, pi!','#ffe14d',24,1.4);ton(900,1500,.2,'sine',.12)},
+ latanie:()=>{P.lata=10;mow(P.x,P.y-125,'Lecimy!','#9fe3ff',34,1.4)},
+ dyskoteka:()=>{P.disco=8;melodia([523,659,784,659,523,784,1047,784])},
+ drzewo:()=>posadz('drzewo'),
+ mur:()=>posadz('mur'),
+ stworek:()=>{if(!boss&&!koniec&&M.length<20){dodaj();wypusc++;zapas++}},
+ dziury:()=>kopczyki(),
+ sen:()=>{P.sila=1;zmecz(5)}};
+let kolejka=[],kolT=0,zapas=0,skadKom='menu';
+function posadz(typ){for(let i=0;i<30;i++){const x=80+R()*(W-160);if(Math.abs(x-P.x)<90||O.some(o=>Math.abs(o.x-x)<90))continue;O.push({typ,x,hp:4,max:4,ur:0,dr:0});return}}
+const ZMN={serca:[1,9,n=>P.hp=n],sila:[1,100,n=>P.sila=n]};
+for(const z of ZMIENNE)if(z[0]!='liczbaSerc')ZMN[z[0].toLowerCase()]=[z[2],z[3],n=>{U.kod[z[0]]=n;zapisz()},z[0]];
+const bezOg=t=>t.toLowerCase().replace(/[ąćęłńóśźż]/g,c=>'acelnoszz'['ąćęłńóśźż'.indexOf(c)]);
+function odl(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(q[j-1]+1,p[j]+1,p[j-1]+(a[i-1]!=b[j-1]));p=q}return p[b.length]}
+// czyta program i zamienia go na listę czynności. Drobne pomyłki poprawia sam (popr = poprawiony tekst), a gdy nie umie, mówi po polsku, co jest źle
+function czytaj(tekst){const wyn=[],spis=[];
+ const linia=(l,nr,gl)=>{l=l.trim();if(!l||l.startsWith('#')||l.startsWith('//'))return l;const zle=t=>{throw Error('Linia '+nr+': '+t)};
+  if(/^[a-z]$/i.test(l)||/^[^\p{L}\d]+$/u.test(l))return''; // sama literka albo same znaczki: pewnie przypadek
+  let m=l.match(/^powt[oó]rz\s*\(?\s*(\d+)\s*\)?\s*:?\s*(.*)$/i);
+  if(m){if(gl>1)zle('za dużo powtórzeń w powtórzeniu.');if(!m[2])zle('po powtorz('+m[1]+') napisz, co powtórzyć, na przykład powtorz(3) hau()');if(+m[1]>20||+m[1]<1)zle('można powtórzyć od 1 do 20 razy.');spis.push('powtorz');let w='';for(let i=0;i<+m[1];i++)w=linia(m[2],nr,gl+1);return'powtorz('+m[1]+') '+w}
+  m=l.match(/^(?:let\s+)?(\p{L}+)\s*=\s*(-?\d+)/u);
+  if(m){const z=Object.hasOwn(ZMN,bezOg(m[1]))&&ZMN[bezOg(m[1])],n=+m[2],naz=z&&z[3]||bezOg(m[1]);if(!z)zle('nie znam zmiennej „'+m[1]+'”. Spróbuj: serca = 9');if(n<z[0]||n>z[1])zle(naz+' może mieć od '+z[0]+' do '+z[1]+'.');spis.push('zmienna');wyn.push(()=>{z[2](n);mow(P.x,P.y-125,naz+' = '+n,'#9fe3ff',30,1.5)});return naz+' = '+n}
+  m=l.match(/^(\p{L}+)\s*(.*)$/u);if(!m)zle('komenda zaczyna się od słowa, na przykład hau()');
+  let k=bezOg(m[1]),a=m[2];if(k=='powiedz')k='print';
+  if(!Object.hasOwn(KOMENDY,k)){const b=Object.keys(KOMENDY).map(x=>[odl(k,x),x]).sort((x,y)=>x[0]-y[0])[0];if(b[0]<=(b[1].length>4?2:1))k=b[1];else zle('nie znam komendy „'+m[1]+'”. Wybierz coś z listy niżej.')}
+  if(k=='print'){a=a.replace(/[„”“‟«»‘’']/g,'"').replace(/""+/g,'"');const i=a.indexOf('"'),j=a.lastIndexOf('"');let t=i<0?a:j>i?a.slice(i+1,j):a.slice(i+1).replace(/[)\s]+$/,'');if(i<0)t=t.replace(/^[(\s]+|[)\s]+$/g,'');t=t.replace(/"/g,'').trim().slice(0,40);if(!t)zle('napisz w cudzysłowie, co Aria ma powiedzieć: print("Hau hau")');spis.push('print');wyn.push(()=>KOMENDY.print(t));return'print("'+t+'")'}
+  spis.push(k);wyn.push(KOMENDY[k]);return k+'()'};
+ const popr=tekst.split('\n').map((l,i)=>{const od=wyn.length,w=linia(l,i+1,0);for(let j=od;j<wyn.length;j++)wyn[j]={f:wyn[j],opis:w.slice(0,46)};return w}).filter(l=>l).join('\n');
+ if(!wyn.length)throw Error('Program jest pusty. Napisz na przykład hau()');if(wyn.length>60)throw Error('Ten program jest za długi, zmieść się w 60 czynnościach.');return{wyn,spis,popr}}
+const ZADANIA=[
+ ['Niech Aria coś powie. Wpisz: print("Hau hau")',s=>s.includes('print')],
+ ['Zrzuć Arii skarpetę z nieba. Wpisz: skarpeta()',s=>s.includes('skarpeta')],
+ ['Napisz dwie komendy, jedną pod drugą, na przykład olbrzym() i hau()',s=>new Set(s).size>1],
+ ['Pętla! Komputer powtarza za Ciebie: powtorz(5) hau()',s=>s.includes('powtorz')],
+ ['Zmień zmienną: serca = 9',s=>s.includes('zmienna')],
+ ['Własny program: użyj co najmniej 4 różnych komend',s=>new Set(s).size>3]];
+function komendy(z){skadKom=z;$('prog').value=U.program;$('blad').textContent='';const n=U.zad;$('zad').textContent=n<ZADANIA.length?'Zadanie '+(n+1)+' z '+ZADANIA.length+': '+ZADANIA[n][0].replace('Aria',imie()).replace('Arii skarpetę','skarpetę'):'Wszystkie zadania zrobione, programujesz jak zawodowiec! Wymyśl własny program.';idz('kom');$('prog').focus()}
+$('gotowe').innerHTML=['print("Hau hau")','powtorz(3) hau()','serca = 9',...Object.keys(KOMENDY).slice(1).map(k=>k+'()')].map(k=>`<button>${k.replace(/"/g,'&quot;')}</button>`).join('');
+$('gotowe').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=$('prog');p.value=(p.value.trimEnd()+'\n'+b.textContent).trimStart();U.program=p.value;zapisz();p.scrollTop=1e4};
+$('prog').oninput=e=>{U.program=e.target.value;zapisz()};
+$('wyczysc').onclick=()=>{$('prog').value=U.program='';$('blad').textContent='';zapisz();$('prog').focus()};
+$('komWroc').onclick=()=>idz(skadKom);$('kom1').onclick=()=>komendy('menu');$('komB').onclick=()=>komendy('gra');
+$('uruchom').onclick=()=>{let q;try{q=czytaj($('prog').value)}catch(e){$('blad').textContent=e.message;return}
+ dzwiek();if(skadKom=='menu')swiat(od,1);else idz('gra');kolejka=q.wyn.slice();P.czeka=1;const przed=$('prog').value.split('\n').map(l=>l.trim()).filter(l=>l).join('\n');if(q.popr!=przed){U.program=q.popr;zapisz();kolejka.unshift({f:()=>{napis={a:'Mała poprawka!',b:'Coś się wkradło do programu, już naprawione',t:1.7};kolT=1.7}})}kolT=skadKom=='menu'?.8:.3;napis=null;
+ if(U.zad<ZADANIA.length&&ZADANIA[U.zad][1](q.spis)){U.zad++;zapisz();const n=U.zad;kolejka.push({f:()=>{P.dym=P.opis=null;napis={a:'Zadanie '+n+' zrobione!',b:n<ZADANIA.length?'Kliknij Komendy, czeka następne':'To już wszystkie! Brawo, programisto!',t:2.6};melodia([523,659,784])}})}};
+$('prog').onkeydown=e=>{const v=e.target;if(e.key.toLowerCase()=='k'&&!e.ctrlKey&&v.value.slice(0,v.selectionStart).endsWith(')')){e.preventDefault();return} // K otwiera okienko, więc nie dopisujemy go za nawiasem
+ if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('uruchom').click()}};
+
+/* ====== SKLEP ====== */
+const ogienDmg=()=>(U.ul&&U.ul.ogien2?3:U.ul&&U.ul.ogien1?2:1)*((U.nagr||{}).obroza?1.3:1);
+const TOWARY=[
+ {id:'zeby2',n:'Duże zęby',o:'Na jedną rundę: gryzie 2 razy mocniej, dalej sięga',c:19,k:'zeby',add:1},
+ {id:'skok',n:'Wielki skok',o:'Jeden raz, klawisz J: bardzo wysoki skok',c:9,k:'skok',add:1},
+ {id:'dom',n:'Teleport do domu',o:'Na 3 minuty, klawisz T: Aria wraca do domu',c:30,k:'dom',add:180},
+ {id:'lod',n:'Portal do lodówki',o:'Na 3 minuty, klawisz E: z lodówki wypadają przysmaki',c:40,k:'lod',add:180},
+ {id:'lik',n:'Lik Arii',o:'Jeden raz, klawisz R: niszczy potwory najbliżej Arii',c:150,k:'lik',add:1},
+ {id:'buty',n:'Szybkie buty',o:'Aria biega o 25% szybciej',c:20},
+ {id:'obroza',n:'Obroża z dzwonkiem',o:'HAU i gryzienie sięgają dalej',c:30},
+ {id:'serce',n:'Dodatkowe serce',o:'Na starcie każdego świata Aria ma serce więcej',c:40},
+ {id:'czapka',n:'Czerwona czapka',o:'Aria w czapce, dla fasonu',c:15},
+ {id:'ogien1',n:'Czerwony ogień',o:'HAU pali: mocniejszy atak',c:49},
+ {id:'ogien2',n:'Niebieski ogień',o:'Najmocniejszy HAU, rani mocniej',c:59},
+ {id:'misiu',n:'Opiekun miś',o:'Co 10 sekund daje Arii wodę',c:300},
+ {id:'mama',n:'Opiekunka mama',o:'Co 15 sekund daje karmę, +1 serce',c:500},
+ {id:'tata',n:'Super tata',o:'Woda, karma, smaczki i 50 punktów na minutę',c:999}];
+let skadSklep='menu';
+function sklep(z){skadSklep=z;odswSklep();idz('sklep')}
+function odswSklep(){U.ul=U.ul||{};$('saldo').textContent=Math.floor(pkt)+' punktów';
+ $('towary').innerHTML=TOWARY.map(t=>{const k=!t.k&&!!U.ul[t.id];const ile=t.k?` (masz: ${t.k=='dom'||t.k=='lod'?Math.ceil(wyp[t.k])+' s':wyp[t.k]})`:'';return `<div class="kod"><div><code>${t.n}<br>${t.o}${ile}</code><button data-id="${t.id}" ${k?'disabled':''}>${k?'Kupione':'Kup za '+t.c}</button></div></div>`}).join('');tlumacz()}
+$('towary').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b||b.disabled)return;const t=TOWARY.find(x=>x.id==b.dataset.id);
+ if(pkt<t.c){$('saldo').textContent=Math.floor(pkt)+' punktów. Za mało, pokonaj więcej stworków!';return}
+ pkt-=t.c;if(t.k)wyp[t.k]+=t.add;else U.ul[t.id]=1;zapisz();odswSklep();dzwiek();melodia([659,988]);$('saldo').textContent+=' Kupiono: '+t.n+'!'};
+$('sklepWroc').onclick=()=>idz(skadSklep);$('sklepWroc2').onclick=()=>idz(skadSklep);$('sklepB').onclick=()=>sklep('gra');$('sklep1').onclick=()=>sklep('menu');
+
+/* ====== KARNET ====== */
+const NAGRODY=[
+ {n:'Dzień 1: +2 serca',o:'Na stałe dwa serca więcej',f:()=>{U.nagr.serca=(U.nagr.serca||0)+2}},
+ {n:'Dzień 2: kurtka z 5 serduszkami',o:'Na stałe pięć serc więcej',f:()=>{U.nagr.kurtka=1}},
+ {n:'Dzień 3: świecąca obroża',o:'Na stałe +30% ataku HAU',f:()=>{U.nagr.obroza=1}},
+ {n:'Dzień 4: super zęby',o:'Gryzienie 3 razy mocniej',f:()=>{U.nagr.zeby=1}},
+ {n:'Dzień 5: 50 punktów na start',o:'Każda nowa gra zaczyna się z 50 punktami',f:()=>{U.nagr.punkty=50}}];
+const dzis=()=>new Date().toDateString();
+function odswKarnet(){U.nagr=U.nagr||{};const d=U.karnet||0,mozna=U.karnetDzien!=dzis()&&d<NAGRODY.length;
+ $('dni').innerHTML=NAGRODY.map((x,i)=>`<div class="kod"><div><code>${x.n}<br>${x.o}</code><b>${i<d?'Odebrane':i==d&&mozna?'Dziś!':i==d?'Dziś odebrane':'Później'}</b></div></div>`).join('');
+ $('odbierz').disabled=!mozna;$('karnetMsg').textContent=d>=NAGRODY.length?'Karnet skończony, dziękujemy za zabawę!':U.karnetDzien==dzis()?'Dzisiejsza nagroda już odebrana. Wróć jutro!':'';tlumacz()}
+$('odbierz').onclick=()=>{const d=U.karnet||0;if(d>=NAGRODY.length||U.karnetDzien==dzis())return;NAGRODY[d].f();U.karnet=d+1;U.karnetDzien=dzis();zapisz();melodia([523,659,784,1047]);$('karnetMsg').textContent='Odebrane: '+NAGRODY[d].n;odswKarnet()};
+let skadKarnet='menu';$('karnet1').onclick=()=>{skadKarnet='menu';odswKarnet();idz('karnet')};$('karnetB').onclick=()=>{skadKarnet='gra';odswKarnet();idz('karnet')};
+const odswTab=()=>{zapiszZycie();const h=U.historia||[];$('tabWyn').innerHTML=`<div class="kod"><div><code>Razem z całego życia: ${U.zycie||0} punktów<br><br>Wszystkie gry (najnowsza pierwsza, ${h.length}):<br>${h.length?h.map((p,i)=>(i+1)+'. '+p+' punktów').join('<br>'):'Jeszcze nie skończyłeś żadnej gry.'}</code></div></div>`};tlumacz();
+$('tab1').onclick=()=>{odswTab();idz('tabela')};$('tabWroc').onclick=()=>idz('menu');$('karnetWroc').onclick=()=>idz(skadKarnet);
+
+/* ====== STEROWANIE ====== */
+const MAPA={ArrowLeft:'l',KeyA:'l',ArrowRight:'p',KeyD:'p',ArrowUp:'g',KeyW:'g',Space:'h',KeyX:'s',KeyC:'c',KeyV:'v',ArrowDown:'k',KeyS:'k',KeyJ:'j',KeyT:'t',KeyE:'e',KeyR:'r'};
+addEventListener('keydown',e=>{if(stan=='sklep'&&(e.code=='Escape'||e.code=='KeyB')){e.preventDefault();idz(skadSklep);return}if(stan!='gra')return;dzwiek();const k=MAPA[e.code];if(k){e.preventDefault();if(!'scvkjter'.includes(k)||!e.repeat)wcisk(k)}else if(e.code=='Escape'||e.code=='KeyP')pauza();else if(e.code=='KeyK'){e.preventDefault();komendy('gra')}else if(e.code=='KeyB'){e.preventDefault();sklep('gra')}});
+addEventListener('keyup',e=>{const k=MAPA[e.code];if(k)pusc(k)});
+for(const[id,k]of[['bL','l'],['bP','p'],['bG','g'],['bH','h'],['bS','s'],['bC','c'],['bV','v'],['bK','k']]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();dzwiek();wcisk(k)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>pusc(k);b.oncontextmenu=e=>e.preventDefault()}
+cv.onpointerdown=e=>{if(stan=='gra'&&e.pointerType=='mouse')hau()};
+addEventListener('blur',pauza);document.addEventListener('visibilitychange',()=>{if(document.hidden)pauza()});
+
+/* ====== START ====== */
+let ost=0;const pc=$('pies').getContext('2d');
+function petla(t){const dt=Math.min(.033,(t-ost)/1000||0);ost=t;if(stan=='gra')krok(dt);else if(!P&&!spokoj)czas+=dt;
+ if(P||stan=='menu')rys();
+ if(stan=='menu'){pB=Math.max(0,pB-dt*3);pc.clearRect(0,0,460,400);kolo(pc,215,368,160,'#e8a51f',20);pies(pc,222,366,3,1,{t:czas,bark:pB})}
+ requestAnimationFrame(petla)}
+
+$('jezyk').onchange=e=>{jez=e.target.value;localStorage.setItem('superhau_jez',jez);tlumacz()};
+tlumacz();
+const start=d=>{if(d?.U)wczytaj(d.U);rozmiar();odswiez();if(d?.S!=null){swiat(d.S);pkt=d.pkt||0;pauza()}requestAnimationFrame(petla)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({U,S:P?S:null,pkt}));
+hot?.ready?hot.ready(start):start(hot?.data);
+window.gra={czytaj:t=>{try{const q=czytaj(t);return q.spis.join()+' | '+q.popr.replace(/\n/g,' ; ')}catch(e){return e.message}},get stan(){return{stan,S,hp:P?.hp,pkt,zrob,boss:boss?.hp,typ:boss?.typ,smycz:boss?.typ=='tata'?smycz(boss):0,ok:!!tataOk,px:P?.x,sila:P?.sila,duza:P?.duza,kosc:U.kosc,ul:Object.keys(U.ul||{}),wyp,vy:P?.vy,Q:Q.map(q=>q.typ),dym:P?.dym?.txt,czeka:P?.czeka,napis:napis?.a,kolejka:kolejka.length,zad:U.zad,spi:P?.spi,miski:Q.filter(q=>q.typ=='miska').map(q=>q.x),kosci,D:D.map(d=>[d.x,d.hp,d.co]),O:O.map(o=>[o.typ,o.x,o.hp]),M:M.map(m=>[m.typ,m.x,m.y])}},swiat,superMoc(){super_=10},traf:()=>M.forEach(m=>traf(m,99))};
+}
+</script></body></html>
