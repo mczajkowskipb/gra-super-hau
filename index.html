@@ -400,7 +400,7 @@ function traf(m,ile){if(m.out)return;if(m.boss)zmecz(.8);m.hp-=ile;m.bl=.15;iskr
  if(m.boss){boss=null;Q=[];koniec=2.2;P.inv=9;melodia([523,659,784,1047])}
  else{zrob++;zmecz(5);if(R()<.22)Q.push({typ:R()<.55?'skarpeta':'kielbasa',x:m.x,y:m.y-40,vx:0,vy:-260,r:24,dar:1,t:9})}}
 function laserRys(m){const h=m.lb>0?26:m.lc>0?6:0;if(!h)return;const x0=m.x,x1=m.x+(m.ld||1)*W*1.5;g.save();g.globalAlpha=m.lb>0?1:.4+.4*Math.sin(czas*30);g.fillStyle=m.lb>0?'#ff3b5c':'#ffb3c0';g.fillRect(Math.min(x0,x1),m.y-70-h/2,Math.abs(x1-x0),h);g.restore()}
-function ala(){if(P.inv>0||P.gryz>0||koniec)return;P.hp--;if(boss)boss.ogl=(boss.ogl||0)+1;P.inv=1.6;P.vy=-300;kombo=0;if(!spokoj)trzes=.25;ton(700,300,.25,'sine',.14);mow(P.x,P.y-110,'Oj!','#fff',28,.8);if(P.hp<=0){koniec=1;P.pad=1}}
+function ala(){if(P.inv>0||P.gryz>0||koniec||wyp.dom>0)return;P.hp--;if(boss)boss.ogl=(boss.ogl||0)+1;P.inv=1.6;P.vy=-300;kombo=0;if(!spokoj)trzes=.25;ton(700,300,.25,'sine',.14);mow(P.x,P.y-110,'Oj!','#fff',28,.8);if(P.hp<=0){koniec=1;P.pad=1}}
 
 function krok(dt){czas+=dt;if(!P.czeka)for(const k of['duza','mala','lata','disco'])P[k]-=dt;if(kolejka.length&&(kolT-=dt)<=0){kolT=.6;const c=kolejka.shift();if(c.opis){napis=null;P.opis={txt:c.opis,t:2.8};P.stoi=Math.max(P.stoi,2.6)}c.f()}P.stoi-=dt;if(P.dym&&(P.dym.t-=dt)<=0)P.dym=null;if(P.opis&&(P.opis.t-=dt)<=0)P.opis=null;
  // po programie gra czeka, aż gracz coś naciśnie
