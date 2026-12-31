@@ -113,7 +113,15 @@ const SWIATY=[
  {n:'Park',ile:12,typy:['budzik','kapec','brokul','ufolud'],boss:'tata',bn:'Tata ze smyczą',hp:30},
  {n:'Kuchnia',ile:12,typy:['brokul','ufolud','kapec','brokul'],boss:'slimak',bn:'Gigantyczny Ślimak Glut',hp:22},
  {n:'Ogródek nocą',ile:14,typy:['budzik','kapec','ufolud','brokul'],boss:'odkurzacz',bn:'Odkurzacz Turbo',hp:24},
- {n:'Dach',ile:14,typy:['kapec','ufolud','budzik','ufolud'],boss:'kot',bn:'Kot Dachowiec',hp:26}];
+ {n:'Dach',ile:14,typy:['kapec','ufolud','budzik','ufolud'],boss:'kot',bn:'Kot Dachowiec',hp:26},
+ {n:'Zakurzony strych',ile:16,typy:['budzik','kapec','ufolud','brokul'],boss:'wanna',bn:'Wanna Strychowa',hp:28},
+ {n:'Pralnia',ile:16,typy:['brokul','budzik','kapec','ufolud'],boss:'odkurzacz',bn:'Pralkowy Odkurzacz',hp:30},
+ {n:'Szkolne boisko',ile:18,typy:['budzik','ufolud','kapec'],boss:'kot',bn:'Kot Bramkarz',hp:31},
+ {n:'Lodowisko',ile:18,typy:['kapec','kapec','ufolud','brokul'],boss:'slimak',bn:'Lodowy Ślimak',hp:33},
+ {n:'Miasto nocą',ile:20,typy:['ufolud','budzik','brokul','kapec'],boss:'odkurzacz',bn:'Odkurzacz Miejski',hp:35},
+ {n:'Pustynia',ile:20,typy:['brokul','kapec','budzik','ufolud'],boss:'kot',bn:'Kot Faraon',hp:36},
+ {n:'Kosmos',ile:22,typy:['ufolud','ufolud','budzik','kapec'],boss:'wanna',bn:'Wanna Kosmiczna',hp:38},
+ {n:'Podwodny świat',ile:22,typy:['kapec','brokul','ufolud','budzik'],boss:'slimak',bn:'Ślimak Głębinowy',hp:40}];
 // wygląd taty: łatwo zmienić!
 const TATA={wlosy:'#5a3a24',broda:false,okulary:false,bluza:'#2f7fc4',spodnie:'#3d4a78'};
 const TEKSTY={budzik:['Dryń! Spadam!','Jeszcze 5 minut!','Zaspałem!'],brokul:['Jestem zdrowy!','Wracam do zupy!','Nie jedz mnie!'],kapec:['Klap, klap!','Lecę do domu!'],ufolud:['Bip bip, pa!','Mamo, pies!']};
@@ -264,7 +272,7 @@ function malujTlo(i){const d=cv.width/W,o=document.createElement('canvas');o.wid
  const gr=(a,b,y0=0,y1=GY)=>{const q=c.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
  const wzg=(y,am,dl,f,fa)=>{c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+20;x+=20)c.lineTo(x,y+Math.sin(x/dl+fa)*am+Math.sin(x/dl*2.3+fa)*am*.3);c.lineTo(W+20,H);c.fillStyle=f;c.fill()};
  let z=7;const los=()=>(z=(z*16807)%2147483647)/2147483647;
- if(i>3){c.fillStyle=i==4?gr('#fff3dc','#f7d9a8'):i==5?gr('#9fd98a','#e8f7c9'):gr('#7a6fb0','#f0c8e8');c.fillRect(0,0,W,H)}
+ if(i>3){const T=[['#fff3dc','#f7d9a8','#e8c58a'],['#9fd98a','#e8f7c9','#7fb86a'],['#7a6fb0','#f0c8e8','#9a86c8'],['#5c4a3a','#c9a878','#8a6d4e'],['#bfe6ff','#eaf8ff','#9ad4f0'],['#7cc96b','#d8f5b0','#5fae4f'],['#bfeaff','#ffffff','#9fd9f2'],['#1b2440','#3d5a80','#2a3d62'],['#f7c873','#fff0c2','#e9a94d'],['#05031a','#2b1d5c','#3b2a72'],['#0b4f6c','#35a7c2','#2a8ba6']][i-4]||['#fff3dc','#f7d9a8','#e8c58a'];c.fillStyle=gr(T[0],T[1]);c.fillRect(0,0,W,H);let q=11+i*37;const rn=()=>(q=(q*16807)%2147483647)/2147483647;for(let k=0;k<30;k++)kolo(c,rn()*W,rn()*(GY-60),1.5+rn()*3,'rgba(255,255,255,.5)');kolo(c,W*(.15+rn()*.7),GY-260+rn()*60,40+rn()*30,'rgba(255,255,255,.25)');wzg(GY-110,30,170,T[2],i);wzg(GY-60,20,120,T[2],i+2)}
  if(i==0){c.fillStyle=gr('#3fb2ee','#c9f1ff');c.fillRect(0,0,W,H);kolo(c,W*.82,GY-290,74,'#fff3b0');kolo(c,W*.82,GY-290,52,'#ffd84a');
   wzg(GY-120,34,170,'#a5dfa9',1);wzg(GY-66,26,120,'#74c96f',3);
   const dr=(x,s)=>{c.save();c.translate(x,GY-8);c.scale(s,s);rr(c,-11,-90,22,96,6,'#8a5631');for(const p of[[-34,-110,38],[32,-112,40],[0,-150,46],[0,-108,40]])kolo(c,...p,'#3f9d4b');for(const p of[[-42,-122,20],[-10,-166,24],[22,-128,18]])kolo(c,...p,'#66bf5c');c.restore()};
@@ -349,7 +357,7 @@ function przeszkoda(o){const c=g,h=WYS[o.typ];c.save();c.translate(o.x+(o.dr>0&&
  for(let i=0;i<o.max-o.hp;i++)for(let j=0;j<3;j++){const y=-30-i*22;c.beginPath();c.moveTo(-12+j*8,y-9);c.lineTo(-7+j*8,y+9);c.lineWidth=4;c.strokeStyle='#fff3dc';c.lineCap='round';c.stroke()}
  c.restore()}
 function skok(){if(P.y>=GY-1||P.kojot>0){P.vy=-(430+U.kod.silaSkoku*62);P.kojot=0;P.y-=2;ton(260,560,.13,'sine',.12)}}
-function dodaj(){const T=SWIATY[S].typy,typ=T[Math.floor(R()*T.length)],L=R()<.5,v=(34+U.kod.szybkoscStworkow*19)*(.85+R()*.35);
+function dodaj(){const T=SWIATY[S].typy,typ=T[Math.floor(R()*T.length)],L=R()<.5,v=(34+U.kod.szybkoscStworkow*19)*(1+S*.03)*(.85+R()*.35);
  M.push({typ,x:L?-40:W+40,y:typ=='kapec'?GY-70-R()*60:GY,by:0,d:L?1:-1,v:v*({ufolud:1.45,kapec:1.2}[typ]||1),vy:0,t:R()*9,r:typ=='kapec'?30:32,hp:typ=='brokul'||typ=='ufolud'?2:1,kol:['#e8574a','#3f7fd0','#8d5bc9'][nr++%3],bl:0});M.at(-1).by=M.at(-1).y}
 function dajBoss(){const w=SWIATY[S];const hpB=Math.round(w.hp*1.6);boss={typ:w.boss,boss:1,x:W+130,y:w.boss=='kot'?GY-150:GY,d:-1,v:75+U.kod.szybkoscStworkow*14,vy:0,t:0,r:w.boss=='tata'?50:62,hp:hpB,max:hpB,bl:0,at:2.5};M.push(boss);napis={a:w.bn,b:w.boss=='tata'?'Aria! Do domu! Na smycz!':'O nie, szef stworków!',t:2.4};melodia([196,185,175,165])}
 /* siła psa: spada w walce, wraca po wypiciu wody */
@@ -387,7 +395,7 @@ function krok(dt){czas+=dt;if(!P.czeka)for(const k of['duza','mala','lata','disc
  if(key.r||tap.r){key.r=tap.r=0;if(wyp.lik>0){wyp.lik--;mow(P.x,P.y-130,'LIK ARII!','#ff5d73',34,1.2);iskry(P.x,P.y-40,40,['#ff5d73','#ffe14d','#fff']);for(const m of[...M])if(!m.boss&&Math.abs(m.x-P.x)<300)traf(m,99)}}
  if(!P.pad&&!(P.spi>0)){if(key.g||tap.g)skok();if(key.h||tap.h)hau();tap.g=tap.h=0;if(key.c){key.c=0;gryz()}if(key.v){key.v=0;drap()}if(key.k){key.k=0;kop()}if(key.s){key.s=0;superHau()}}
  const w=SWIATY[S];
- if(!koniec){nast-=stoi?0:dt;if(wypusc<w.ile+zapas){if(nast<0&&M.length<4+S){dodaj();wypusc++;nast=(1.7-S*.2)*(.7+R()*.6)}}else if(!boss&&!M.length)dajBoss()}
+ if(!koniec){nast-=stoi?0:dt;if(wypusc<w.ile+zapas){if(nast<0&&M.length<4+S){dodaj();wypusc++;nast=Math.max(.45,1.7-S*.2)*(.7+R()*.6)}}else if(!boss&&!M.length)dajBoss()}
  else if((koniec-=dt)<=0){koniec=0;return P.pad?przegrana():wygrana()}
  if(!stoi)for(const m of[...M]){m.t+=dt;m.bl-=dt;
   if(m.boss)szef(m,dt);else{
