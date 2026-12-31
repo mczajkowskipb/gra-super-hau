@@ -454,7 +454,7 @@ function rys(){tlo=tlo||malujTlo(S);g.save();if(trzes>0)g.translate((R()-.5)*14,
  for(const n of N){g.globalAlpha=Math.min(1,n.t*3);tx(n.s,n.x,n.y,n.w,n.k,'center',1)}g.globalAlpha=1;g.restore();
  if(P.opis)tabliczka();if(P.dym)dymek();
  // licznik
- for(let i=0;i<Math.max(P.hp,U.kod.liczbaSerc);i++){g.save();g.translate(30+i*30,32);g.beginPath();g.moveTo(0,12);g.bezierCurveTo(-22,-4,-9,-19,0,-7);g.bezierCurveTo(9,-19,22,-4,0,12);g.fillStyle=i<P.hp?'#ff4d63':'rgba(43,29,58,.35)';g.fill();obrys(g);g.restore()}
+ for(let i=0;i<Math.max(P.hp,U.kod.liczbaSerc);i++){g.save();g.translate(30+i*30,32);g.beginPath();g.moveTo(0,12);g.bezierCurveTo(-22,-4,-9,-19,0,-7);g.bezierCurveTo(9,-19,22,-4,0,12);g.fillStyle=i<P.hp?'#ff4d63':'#8c7fa0';g.fill();obrys(g);g.restore()}
  rr(g,18,54,150,20,10,'#fff8e6');if(super_){g.save();g.clip();g.fillStyle=super_>=10?(Math.sin(czas*10)>0?'#e8432e':'#ff7a3c'):'#ffc93c';g.fillRect(18,54,15*super_,20);g.restore()}rr(g,18,54,150,20,10);obrys(g);tx(super_>=10?'SUPER HAU: X!':'Super Hau',93,69,14,'#fff');
  rr(g,18,80,150,20,10,'#fff8e6');g.save();g.clip();g.fillStyle=P.sila<35&&Math.sin(czas*10)>0?'#ff5d73':'#3aa8e6';g.fillRect(18,80,1.5*P.sila,20);g.restore();rr(g,18,80,150,20,10);obrys(g);tx(P.spi>0?'Zzz...':'Siła',93,95,14,'#fff');
  {const y=W<700?172:126;g.save();g.translate(38,y-7);g.scale(.6,.6);znalezisko('kosc');g.restore();tx(kosci+'   Dziury: '+D.filter(d=>d.hp<=0).length+' z '+D.length,64,y,19,'#fff','left')}
