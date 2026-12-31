@@ -60,7 +60,7 @@ textarea{display:block;width:100%;height:112px;resize:vertical;font:600 18px/1.4
 <fieldset><legend>Łatki</legend><div class="rzad" id="latki"></div></fieldset>
 <fieldset id="skad" hidden><legend>Zacznij od świata</legend><div class="rzad" id="swiaty"></div></fieldset>
 <fieldset id="postepB" hidden><legend>Postęp</legend><div class="akcje"><button id="postPokaz">Pokaż mój kod</button><input id="postWp" placeholder="Wpisz kod" maxlength="14" style="font-size:18px;padding:8px;border-radius:12px;border:2px solid #2b1d3a;width:150px"><button id="postOk">Wczytaj kod</button></div><p id="postTxt" style="font-weight:700"></p></fieldset>
-<div class="akcje"><button class="start" id="graj">Graj!</button><button id="kom1">Pisz komendy</button><button id="kod1">Zmień kod gry</button><button id="sklep1">Sklep</button><button id="karnet1">Karnet nagród</button><button id="tab1" hidden>Punkty z życia</button><button id="sam1">Samouczek</button><button id="zag1">Zagadki: włączone</button></div>
+<div class="akcje"><button class="start" id="graj">Graj!</button><button id="kom1">Pisz komendy</button><button id="kod1">Zmień kod gry</button><button id="sklep1">Sklep</button><button id="karnet1">Karnet nagród</button><button id="tab1">Najlepsze wyniki</button><button id="sam1">Samouczek</button><button id="zag1">Zagadki: włączone</button></div>
 <p>Strzałki: bieganie i skok. Spacja: HAU! Klawisz C: gryzienie z bliska, 3 razy mocniejsze. Klawisz V: pazury, niszczą drzewa i mury. Strzałka w dół: kopanie w kopczykach, w ziemi są kości! Klawisz X: SUPER HAU, gdy pasek jest pełny. Skarpety leczą! Pij wodę z miski, bo zmęczony pies zasypia. Klawisz K: komendy.</p>
 </div></div></div>
 
@@ -77,7 +77,7 @@ textarea{display:block;width:100%;height:112px;resize:vertical;font:600 18px/1.4
 <div class="akcje"><button class="start" id="uruchom">Uruchom!</button><button id="wyczysc">Wyczyść</button><button id="komWroc">Wróć</button></div>
 <p>Kliknij komendę, a sama się dopisze:</p><div class="rzad" id="gotowe" aria-label="Komendy do wstawienia"></div></div></div>
 
-<div class="ekran" id="tabela" hidden><div class="karta"><h2>Punkty z całego życia</h2><div id="tabWyn"></div><div class="akcje"><button class="start" id="tabWroc">Wróć</button></div></div></div>
+<div class="ekran" id="tabela" hidden><div class="karta"><h2>Najlepsze wyniki z całego życia</h2><div id="tabWyn"></div><div class="akcje"><button class="start" id="tabWroc">Wróć</button></div></div></div>
 <div class="ekran" id="sklep" hidden><div class="karta"><h2>Sklep</h2>
 <p>Gra stoi, dopóki jesteś w sklepie. Punkty zdobywasz, pokonując stworki.</p>
 <p>Punkty w kieszeni: <b id="saldo"></b></p>
@@ -640,7 +640,7 @@ function odswKarnet(){U.nagr=U.nagr||{};const d=U.karnet||0,mozna=U.karnetDzien!
  $('odbierz').disabled=!mozna;$('karnetMsg').textContent=d>=NAGRODY.length?'Karnet skończony, dziękujemy za zabawę!':U.karnetDzien==dzis()?'Dzisiejsza nagroda już odebrana. Wróć jutro!':'';tlumacz()}
 $('odbierz').onclick=()=>{const d=U.karnet||0;if(d>=NAGRODY.length||U.karnetDzien==dzis())return;NAGRODY[d].f();U.karnet=d+1;U.karnetDzien=dzis();zapisz();melodia([523,659,784,1047]);$('karnetMsg').textContent='Odebrane: '+NAGRODY[d].n;odswKarnet()};
 let skadKarnet='menu';$('karnet1').onclick=()=>{skadKarnet='menu';odswKarnet();idz('karnet')};$('karnetB').onclick=()=>{skadKarnet='gra';odswKarnet();idz('karnet')};
-const odswTab=()=>{zapiszZycie();const h=U.historia||[];$('tabWyn').innerHTML=`<div class="kod"><div><code>Razem z całego życia: ${U.zycie||0} punktów<br><br>Wszystkie gry (najnowsza pierwsza, ${h.length}):<br>${h.length?h.map((p,i)=>(i+1)+'. '+p+' punktów').join('<br>'):'Jeszcze nie skończyłeś żadnej gry.'}</code></div></div>`};tlumacz();
+const odswTab=()=>{zapiszZycie();const h=[...(U.historia||[])].sort((a,b)=>b-a);$('tabWyn').innerHTML=`<div class="kod"><div><code>Razem z całego życia: ${U.zycie||0} punktów<br><br>Najlepsze wyniki, od największych (gier: ${h.length}):<br>${h.length?h.map((p,i)=>(i+1)+'. '+p+' punktów').join('<br>'):'Jeszcze nie skończyłeś żadnej gry.'}</code></div></div>`};tlumacz();
 $('tab1').onclick=()=>{odswTab();idz('tabela')};$('tabWroc').onclick=()=>idz('menu');$('karnetWroc').onclick=()=>idz(skadKarnet);
 
 /* ====== STEROWANIE ====== */
