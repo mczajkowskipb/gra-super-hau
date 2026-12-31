@@ -60,7 +60,7 @@ textarea{display:block;width:100%;height:112px;resize:vertical;font:600 18px/1.4
 <fieldset><legend>Łatki</legend><div class="rzad" id="latki"></div></fieldset>
 <fieldset id="skad" hidden><legend>Zacznij od świata</legend><div class="rzad" id="swiaty"></div></fieldset>
 <fieldset><legend>Postęp</legend><div class="akcje"><button id="postPokaz">Pokaż mój kod</button><input id="postWp" placeholder="Wpisz kod" maxlength="14" style="font-size:18px;padding:8px;border-radius:12px;border:2px solid #2b1d3a;width:150px"><button id="postOk">Wczytaj kod</button></div><p id="postTxt" style="font-weight:700"></p></fieldset>
-<div class="akcje"><button class="start" id="graj">Graj!</button><button id="kom1">Pisz komendy</button><button id="kod1">Zmień kod gry</button><button id="sklep1">Sklep</button><button id="karnet1">Karnet nagród</button><button id="tab1">Punkty z życia</button><button id="sam1">Samouczek</button></div>
+<div class="akcje"><button class="start" id="graj">Graj!</button><button id="kom1">Pisz komendy</button><button id="kod1">Zmień kod gry</button><button id="sklep1">Sklep</button><button id="karnet1">Karnet nagród</button><button id="tab1">Punkty z życia</button><button id="sam1">Samouczek</button><button id="zag1">Zagadki: włączone</button></div>
 <p>Strzałki: bieganie i skok. Spacja: HAU! Klawisz C: gryzienie z bliska, 3 razy mocniejsze. Klawisz V: pazury, niszczą drzewa i mury. Strzałka w dół: kopanie w kopczykach, w ziemi są kości! Klawisz X: SUPER HAU, gdy pasek jest pełny. Skarpety leczą! Pij wodę z miski, bo zmęczony pies zasypia. Klawisz K: komendy.</p>
 </div></div></div>
 
@@ -508,6 +508,7 @@ const rek=()=>{const n=pkt>U.rekord;zapiszZycie();U.historia=[pkt,...(U.historia
 function przegrana(){okno('Czas na drzemkę!',rek()+' '+imie()+' odpoczywa i opowiada żart: '+ZARTY[nr++%ZARTY.length],[['Jeszcze raz',()=>{pkt=0;zapisanoPkt=0;swiat(S)}],['Menu',doMenu]])}
 function wygrana(){if(S<SWIATY.length-1&&U.swiat<=S){U.swiat=S+1;zapisz()}
  if(S==SWIATY.length-1)return okno(imie()+' ratuje świat!','Tata się poddał i mówi: „Dobra, idziemy na najdłuższy spacer świata!”. '+rek(),[['Zagraj od nowa',()=>swiat(0,1)],['Menu',doMenu]]);
+ if(U.bezZagadek)return okno('Świat uratowany!','Dobra robota! Dalej czeka kolejny świat.',[['Dalej: '+SWIATY[S+1].n,()=>swiat(S+1)]]);
  const z=ZAGADKI[S%ZAGADKI.length],dalej=ok=>{P.bonus=ok;if(ok)melodia([523,784]);okno(ok?'Brawo! Masz dodatkowe serce':'Prawie!',(ok?'':'Dobra odpowiedź: '+z.o[z.d]+'. ')+z.f,[['Dalej: '+SWIATY[S+1].n,()=>swiat(S+1)]])};
  okno('Świat uratowany!','Zagadka za dodatkowe serce: '+z.p,[],z.o.map((o,i)=>[o,()=>dalej(i==z.d)]))}
 const pauza=()=>{if(stan=='gra')okno('Pauza',imie()+' drapie się za uchem i czeka.',[['Gram dalej',()=>idz('gra')],['Pisz komendy',()=>komendy('gra')],['Zmień kod gry',()=>kod('info')],['Menu',doMenu]])};
@@ -519,6 +520,8 @@ $('kodOk').onclick=()=>idz(wroc);$('kodReset').onclick=()=>{U.kod={...DOM};if(P)
 $('kod1').onclick=()=>kod('menu');const SAM=['Witaj! Aria pilnuje podwórka. Strzałki: biegaj i skacz. Spacja: HAU, szczekanie na stworki.','C gryzie z bliska. V drapie: pazury niszczą drzewa i mury. Strzałka w dół kopie w kopczykach, w ziemi są kości.','Pasek siły spada w walce. Pij wodę z miski, bo zmęczony pies zasypia. X to SUPER HAU, gdy pasek jest pełny.','K otwiera komendy, a B sklep. Za punkty kupisz ulepszenia. Powodzenia!'];
 function samouczek(k,potem){if(k>=SAM.length)return potem();okno(`Samouczek ${k+1} z ${SAM.length}`,SAM[k],[['Dalej',()=>samouczek(k+1,potem)],['Pomiń',potem]],[['Nie pokazuj więcej',()=>{U.bezSamouczka=1;zapisz();potem()}]])}
 const odswSam=()=>{$('sam1').textContent=U.bezSamouczka?'Samouczek: wyłączony (kliknij, by włączyć)':'Samouczek: włączony (kliknij, by wyłączyć)'};
+$('zag1').textContent=U.bezZagadek?'Zagadki: wyłączone (kliknij, by włączyć)':'Zagadki: włączone (kliknij, by wyłączyć)';
+$('zag1').onclick=()=>{U.bezZagadek=!U.bezZagadek;zapisz();$('zag1').textContent=U.bezZagadek?'Zagadki: wyłączone (kliknij, by włączyć)':'Zagadki: włączone (kliknij, by wyłączyć)'};
 $('sam1').onclick=()=>{U.bezSamouczka=!U.bezSamouczka;zapisz();odswSam()};odswSam();
 $('graj').onclick=()=>{dzwiek();if(U.bezSamouczka)swiat(od,1);else samouczek(0,()=>swiat(od,1))};$('pauza').onclick=pauza;
 $('imie').oninput=e=>{U.imie=e.target.value;zapisz()};$('imie').onkeydown=e=>{if(e.key=='Enter')$('graj').click()};
