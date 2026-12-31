@@ -264,6 +264,7 @@ function malujTlo(i){const d=cv.width/W,o=document.createElement('canvas');o.wid
  const gr=(a,b,y0=0,y1=GY)=>{const q=c.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
  const wzg=(y,am,dl,f,fa)=>{c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+20;x+=20)c.lineTo(x,y+Math.sin(x/dl+fa)*am+Math.sin(x/dl*2.3+fa)*am*.3);c.lineTo(W+20,H);c.fillStyle=f;c.fill()};
  let z=7;const los=()=>(z=(z*16807)%2147483647)/2147483647;
+ if(i>3){c.fillStyle=i==4?gr('#fff3dc','#f7d9a8'):i==5?gr('#9fd98a','#e8f7c9'):gr('#7a6fb0','#f0c8e8');c.fillRect(0,0,W,H)}
  if(i==0){c.fillStyle=gr('#3fb2ee','#c9f1ff');c.fillRect(0,0,W,H);kolo(c,W*.82,GY-290,74,'#fff3b0');kolo(c,W*.82,GY-290,52,'#ffd84a');
   wzg(GY-120,34,170,'#a5dfa9',1);wzg(GY-66,26,120,'#74c96f',3);
   const dr=(x,s)=>{c.save();c.translate(x,GY-8);c.scale(s,s);rr(c,-11,-90,22,96,6,'#8a5631');for(const p of[[-34,-110,38],[32,-112,40],[0,-150,46],[0,-108,40]])kolo(c,...p,'#3f9d4b');for(const p of[[-42,-122,20],[-10,-166,24],[22,-128,18]])kolo(c,...p,'#66bf5c');c.restore()};
