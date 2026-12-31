@@ -59,6 +59,7 @@ textarea{display:block;width:100%;height:112px;resize:vertical;font:600 18px/1.4
 <fieldset><legend>Uszy</legend><div class="rzad" id="uszy"></div></fieldset>
 <fieldset><legend>Łatki</legend><div class="rzad" id="latki"></div></fieldset>
 <fieldset id="skad" hidden><legend>Zacznij od świata</legend><div class="rzad" id="swiaty"></div></fieldset>
+<fieldset><legend>Postęp</legend><div class="akcje"><button id="postPokaz">Pokaż mój kod</button><input id="postWp" placeholder="Wpisz kod" maxlength="14" style="font-size:18px;padding:8px;border-radius:12px;border:2px solid #2b1d3a;width:150px"><button id="postOk">Wczytaj kod</button></div><p id="postTxt" style="font-weight:700"></p></fieldset>
 <div class="akcje"><button class="start" id="graj">Graj!</button><button id="kom1">Pisz komendy</button><button id="kod1">Zmień kod gry</button><button id="sklep1">Sklep</button><button id="karnet1">Karnet nagród</button><button id="tab1">Punkty z życia</button><button id="sam1">Samouczek</button></div>
 <p>Strzałki: bieganie i skok. Spacja: HAU! Klawisz C: gryzienie z bliska, 3 razy mocniejsze. Klawisz V: pazury, niszczą drzewa i mury. Strzałka w dół: kopanie w kopczykach, w ziemi są kości! Klawisz X: SUPER HAU, gdy pasek jest pełny. Skarpety leczą! Pij wodę z miski, bo zmęczony pies zasypia. Klawisz K: komendy.</p>
 </div></div></div>
@@ -523,6 +524,11 @@ $('graj').onclick=()=>{dzwiek();if(U.bezSamouczka)swiat(od,1);else samouczek(0,(
 $('imie').oninput=e=>{U.imie=e.target.value;zapisz()};$('imie').onkeydown=e=>{if(e.key=='Enter')$('graj').click()};
 const wybor=(id,l,p)=>{$(id).innerHTML=l.map((x,i)=>Array.isArray(x)?`<button data-i="${i}" style="--k:${x[0]}" aria-label="${x[1]}"></button>`:`<button data-i="${i}">${x}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){U[p]=+b.dataset.i;zapisz();odswiez();dzwiek();hauD();pB=1}}};
 let pB=0,od=0;$('swiaty').onclick=e=>{const b=e.target.closest('button');if(b){od=+b.dataset.i;S=od;tlo=null;odswiez()}};wybor('kol',KOLORY,'kolor');wybor('uszy',USZY,'uszy');wybor('latki',LATKI,'latki');
+/* kod postępu: zapisuje, do którego świata doszedłeś, bez konta */
+function kodPostepu(){return 'HAU'+((U.swiat+1)*4217+777).toString(36).toUpperCase()}
+function wczytajKod(k){const v=parseInt(k.trim().toUpperCase().replace(/^HAU/,''),36);const n=(v-777)/4217-1;if(!Number.isInteger(n)||n<0||n>=SWIATY.length)return false;U.swiat=Math.max(U.swiat,n);zapisz();odswiez();return true}
+$('postPokaz').onclick=()=>{$('postTxt').textContent='Twój kod: '+kodPostepu()+' (zapisz go gdzieś)'};
+$('postOk').onclick=()=>{const ok=wczytajKod($('postWp').value);$('postTxt').textContent=ok?'Wczytano! Odblokowane światy: '+(U.swiat+1)+' z '+SWIATY.length:'Ten kod nie pasuje.'};
 function odswiez(){$('skad').hidden=!U.swiat;$('swiaty').innerHTML=SWIATY.slice(0,U.swiat+1).map((w,i)=>`<button data-i="${i}" aria-pressed="${i==od}">${w.n}</button>`).join('');$('imie').value=U.imie;for(const[id,p]of[['kol','kolor'],['uszy','uszy'],['latki','latki']])[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i==U[p]))}
 
 /* ====== KOMENDY GRACZA ====== */
